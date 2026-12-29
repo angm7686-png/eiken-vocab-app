@@ -345,6 +345,21 @@ nav.bottom svg{width:21px;height:21px}
  #sheet{width:60%}
  .book-toolbar input[type=text]{flex:1;min-width:110px}
 }
+
+/* ===== v1.2.1: スマホ赤シート / ページめくり ===== */
+.book-viewport,.book{touch-action:pan-y;-webkit-touch-callout:none}
+#sheet{height:94%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:left,top}
+#sheet.dragging{cursor:grabbing}
+.book-nav button{min-height:52px;padding:14px 18px;font-size:15.5px;font-weight:900}
+@media(max-width:640px){
+ #sheet{width:66%;height:100%}
+ .book-nav{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom));z-index:12;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid var(--line);
+  border-radius:999px;padding:6px;box-shadow:var(--shadow-pop)}
+ .book-nav button{flex:1;min-height:56px;font-size:16px}
+ .book-nav .grow{flex:0 0 auto;padding:0 4px;font-weight:900}
+}
+@media(max-width:640px) and (prefers-color-scheme:dark){.book-nav{background:rgba(22,33,58,.96)}}
 </style>
 </head>
 <body>
@@ -356,12 +371,12 @@ nav.bottom svg{width:21px;height:21px}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.2";
+const APP_VERSION="v1.2.1";
 "use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DECKS={eiken2:{name:"英検2級",levels:{1:"頻出",2:"標準",3:"発展",4:"熟語"}},school:{name:"学校 DataBase 1700",levels:{1:"Level 1",2:"Level 2",3:"Level 3",4:"Level 4",5:"Level 5",6:"Level 6"}}};
 let DATA=null, view="home", session=null, cardState=null;
-let bookState={page:0,level:"all",q:"",sheet:false,sheetX:16,zoom:1,panX:0,panY:0};
+let bookState={page:0,pages:1,level:"all",q:"",sheet:false,sheetX:16,sheetY:3,zoom:1,panX:0,panY:0};
 let store=JSON.parse(localStorage.getItem("vocabPWA.v1")||"null")||{current:"ゲスト",deck:"eiken2",profiles:{}};
 function profile(){ if(!store.profiles[store.current]) store.profiles[store.current]={progress:{},examDate:"2027-05-30"}; return store.profiles[store.current]; }
 function save(){ localStorage.setItem("vocabPWA.v1",JSON.stringify(store)); }
@@ -655,7 +670,7 @@ function bookView(){ let ws=words();
   if(bookState.level!=="all")ws=ws.filter(w=>w.level===+bookState.level);
   if(bookState.q){const q=bookState.q.toLowerCase();ws=ws.filter(w=>w.word.toLowerCase().includes(q)||w.meaning.includes(bookState.q));}
   const perPage=window.matchMedia("(max-width:640px)").matches?6:12;
-  const pages=Math.max(1,Math.ceil(ws.length/perPage)); bookState.page=Math.max(0,Math.min(bookState.page,pages-1));
+  const pages=Math.max(1,Math.ceil(ws.length/perPage)); bookState.pages=pages; bookState.page=Math.max(0,Math.min(bookState.page,pages-1));
   const page=ws.slice(bookState.page*perPage,bookState.page*perPage+perPage);
   const unit=bookState.level==="all"?DECKS[store.deck].name:DECKS[store.deck].levels[bookState.level];
   return deckControls()+`
@@ -663,7 +678,7 @@ function bookView(){ let ws=words();
    <input type="text" placeholder="検索" value="${esc(bookState.q)}" oninput="bookState.q=this.value;bookState.page=0;renderBookOnly()">
    <select onchange="bookState.level=this.value;bookState.page=0;render()">
     <option value="all">全レベル</option>${Object.entries(DECKS[store.deck].levels).map(([k,v])=>`<option value="${k}" ${bookState.level===k?"selected":""}>${v}</option>`).join("")}</select>
-   <button class="${bookState.sheet?"primary":"ghost"}" onclick="bookState.sheet=!bookState.sheet;render()">赤シート${bookState.sheet?"を外す":""}</button>
+   <button class="${bookState.sheet?"primary":"ghost"}" onclick="toggleSheet()">赤シート${bookState.sheet?"を外す":""}</button>
    <span class="muted">${ws.length}件</span><span class="grow"></span>
    <button class="ghost" onclick="bookZoom(-0.25)">−</button>
    <span class="muted">${Math.round(bookState.zoom*100)}%</span>
@@ -674,7 +689,7 @@ function bookView(){ let ws=words();
   <div class="book" id="book">
    <button class="edge-tap l" onclick="bookPage(-1)" aria-label="前のページ"></button>
    <button class="edge-tap r" onclick="bookPage(1)" aria-label="次のページ"></button>
-   <div id="sheet" class="${bookState.sheet?"on":""}" style="left:${bookState.sheetX}%"></div>
+   <div id="sheet" class="${bookState.sheet?"on":""}" style="left:${bookState.sheetX}%;top:${bookState.sheetY}%"></div>
    <div class="book-head"><span>${esc(unit)}</span><span>${bookState.page*perPage+1}–${bookState.page*perPage+page.length}</span></div>
    ${page.map((w,i)=>`<div class="wrow">
     <div><div class="wline"><span class="wnum">${bookState.page*perPage+i+1}</span><span class="wcheck">□□□</span></div>
@@ -691,11 +706,18 @@ function bookView(){ let ws=words();
    <button class="ghost" ${bookState.page?"":"disabled"} onclick="bookPage(-1)">← 前のページ</button>
    <span class="grow muted" style="text-align:center">${bookState.page+1} / ${pages} ${perPage===6?"ページ":"見開き"}</span>
    <button class="ghost" ${bookState.page<pages-1?"":"disabled"} onclick="bookPage(1)">次のページ →</button></div>
-  <p class="muted" style="font-size:13px">赤シートはどこをドラッグしても動くよ。長押しでチラ見。シートを外すと横スワイプでページめくり、ピンチで拡大。</p>`; }
-function bookPage(d){ bookState.page+=d; render(); }
+  <p class="muted" style="font-size:13px">赤シートはどこをドラッグしても縦横に動くよ。タップ／長押しでチラ見。シートを外すと横スワイプでページめくり、ピンチで拡大。</p>`; }
+function bookPage(d){ const next=Math.max(0,Math.min(bookState.pages-1,bookState.page+d));
+  if(next===bookState.page)return; bookState.page=next; render();
+  const vp=$("#bookVp"); if(vp)window.scrollTo(0,Math.max(0,vp.getBoundingClientRect().top+window.scrollY-64)); }
+function toggleSheet(){ bookState.sheet=!bookState.sheet;
+  if(bookState.sheet){ const narrow=window.matchMedia("(max-width:640px)").matches;
+    bookState.sheetX=narrow?34:16; bookState.sheetY=narrow?0:3; }
+  const y=window.scrollY; render(); window.scrollTo(0,y); }
 function bookZoom(d){ bookState.zoom=Math.max(1,Math.min(2.5,bookState.zoom+d)); applyBookTransform(); render(); }
 function applyBookTransform(){ const b=$("#book"); if(!b)return;
-  b.style.transform=`translate(${bookState.panX}px,${bookState.panY}px) scale(${bookState.zoom})`; }
+  b.style.transform=`translate(${bookState.panX}px,${bookState.panY}px) scale(${bookState.zoom})`;
+  const vp=$("#bookVp"); if(vp)vp.style.touchAction=bookState.zoom>1?"none":""; }
 function renderBookOnly(){ render(); const el=document.querySelector('input[placeholder="検索"]');
   if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);} }
 
@@ -971,34 +993,79 @@ function clearInk(){ inkStrokes=[]; drawInk(); }
 function undoInk(){ inkStrokes.pop(); drawInk(); }
 function setupBook(){ const book=$("#book"),vp=$("#bookVp"); if(!book)return;
   applyBookTransform();
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  /* --- 赤シート: シート上から始めたドラッグはスクロール/めくりに奪われない --- */
   const sh=$("#sheet");
-  if(sh&&bookState.sheet){ let drag=null,moved=0,peekTimer=null;
-    sh.addEventListener("pointerdown",e=>{drag={x:e.clientX,left:bookState.sheetX,t:Date.now()};moved=0;
-      sh.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();
-      peekTimer=setTimeout(()=>{ if(drag&&moved<6)sh.classList.add("peek"); },450); });
-    sh.addEventListener("pointermove",e=>{if(!drag)return;const r=book.getBoundingClientRect();
-      moved=Math.max(moved,Math.abs(e.clientX-drag.x));
-      if(moved>=6){ clearTimeout(peekTimer); sh.classList.remove("peek"); }
-      const maxX=Math.max(0,100-sh.offsetWidth/r.width*100);
-      bookState.sheetX=Math.max(0,Math.min(maxX,drag.left+(e.clientX-drag.x)/r.width*100));
-      sh.style.left=bookState.sheetX+"%";});
-    const end=()=>{ clearTimeout(peekTimer);
-      if(drag&&moved<6&&Date.now()-drag.t<450){ sh.classList.add("peek");
-        setTimeout(()=>sh.classList.remove("peek"),900); }
+  if(sh&&bookState.sheet){ let drag=null,peekTimer=null,peekHide=null;
+    const clearPeek=()=>{ clearTimeout(peekTimer); clearTimeout(peekHide); sh.classList.remove("peek"); };
+    sh.addEventListener("pointerdown",e=>{
+      if(drag||e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:bookState.sheetX,top:bookState.sheetY,
+        t:Date.now(),moved:false,long:false};
+      try{sh.setPointerCapture(e.pointerId);}catch(_){}
+      e.preventDefault(); e.stopPropagation();
+      peekTimer=setTimeout(()=>{ if(drag&&!drag.moved){drag.long=true;sh.classList.add("peek");} },450); });
+    sh.addEventListener("pointermove",e=>{
+      if(!drag||e.pointerId!==drag.id)return;
+      const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      if(!drag.moved&&Math.hypot(dx,dy)>8){ drag.moved=true; clearPeek(); sh.classList.add("dragging"); }
+      if(!drag.moved)return;
+      e.preventDefault();
+      const r=book.getBoundingClientRect(); if(!r.width||!r.height)return;
+      const wPct=sh.offsetWidth/book.offsetWidth*100, hPct=sh.offsetHeight/book.offsetHeight*100;
+      bookState.sheetX=clamp(drag.left+dx/r.width*100,0,Math.max(0,100-wPct));
+      /* 縦はシートをずらして上の行/下の行を出せるよう、はみ出しを許す(最低25%は残す) */
+      bookState.sheetY=clamp(drag.top+dy/r.height*100,-(hPct-25),75);
+      sh.style.left=bookState.sheetX+"%"; sh.style.top=bookState.sheetY+"%"; });
+    const end=e=>{ if(!drag||e.pointerId!==drag.id)return;
+      const wasTap=!drag.moved&&!drag.long&&Date.now()-drag.t<450;
+      clearTimeout(peekTimer); sh.classList.remove("dragging");
+      if(wasTap){ sh.classList.add("peek");
+        peekHide=setTimeout(()=>sh.classList.remove("peek"),900); }
       else sh.classList.remove("peek");
       drag=null; };
-    sh.addEventListener("pointerup",end); sh.addEventListener("pointercancel",end); }
-  /* page swipe (sheet off) + pinch zoom + pan */
-  let start=null,pinch=null;
-  vp.addEventListener("pointerdown",e=>{ if(bookState.sheet)return;
-    start={x:e.clientX,y:e.clientY,panX:bookState.panX,panY:bookState.panY}; });
-  vp.addEventListener("pointermove",e=>{ if(!start||bookState.sheet)return;
-    if(bookState.zoom>1){ bookState.panX=start.panX+(e.clientX-start.x);
-      bookState.panY=start.panY+(e.clientY-start.y); applyBookTransform(); } });
-  vp.addEventListener("pointerup",e=>{ if(!start||bookState.sheet){start=null;return;}
-    const dx=e.clientX-start.x,dy=e.clientY-start.y;
-    if(bookState.zoom===1&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6) bookPage(dx<0?1:-1);
-    start=null; });
+    sh.addEventListener("pointerup",end); sh.addEventListener("pointercancel",end);
+    sh.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+    sh.addEventListener("contextmenu",e=>e.preventDefault()); }
+  /* --- ページめくり(シートOFF時のみ横スワイプ) + ピンチ拡大 + パン --- */
+  let start=null,pinch=null,suppressClickUntil=0;
+  const follow=dx=>{ const atEdge=(bookState.page===0&&dx>0)||(bookState.page>=bookState.pages-1&&dx<0);
+    book.style.transition="none";
+    book.style.transform=`translate(${dx*(atEdge?0.22:0.55)}px,0) scale(1)`; };
+  const settle=()=>{ book.style.transition="transform .2s ease"; applyBookTransform();
+    setTimeout(()=>{book.style.transition="";},220); };
+  vp.addEventListener("pointerdown",e=>{
+    if(bookState.sheet)return;
+    if(start){ if(start.mode==="swipe")settle(); start=null; return; } /* 2本目はピンチに譲る */
+    if(e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;
+    start={id:e.pointerId,x:e.clientX,y:e.clientY,panX:bookState.panX,panY:bookState.panY,
+      mode:bookState.zoom>1?"pan":null,lastX:e.clientX,lastT:Date.now(),vx:0};
+    if(start.mode==="pan"){ try{vp.setPointerCapture(e.pointerId);}catch(_){} } });
+  vp.addEventListener("pointermove",e=>{
+    if(!start||e.pointerId!==start.id||bookState.sheet)return;
+    const dx=e.clientX-start.x, dy=e.clientY-start.y, t=Date.now();
+    if(t>start.lastT){ start.vx=(e.clientX-start.lastX)/(t-start.lastT); start.lastX=e.clientX; start.lastT=t; }
+    if(start.mode==="pan"){ bookState.panX=start.panX+dx; bookState.panY=start.panY+dy;
+      applyBookTransform(); e.preventDefault(); return; }
+    if(!start.mode&&Math.hypot(dx,dy)>10){
+      start.mode=Math.abs(dx)>Math.abs(dy)*1.2?"swipe":"scroll";
+      if(start.mode==="swipe"){ try{vp.setPointerCapture(e.pointerId);}catch(_){} } }
+    if(start.mode==="swipe"){ e.preventDefault(); follow(dx); } });
+  const endSwipe=e=>{
+    if(!start||e.pointerId!==start.id)return;
+    const st=start; start=null;
+    if(st.mode!=="swipe"||bookState.sheet)return;
+    suppressClickUntil=Date.now()+450; /* 端タップ/音声ボタンのclickと二重にめくらない */
+    const dx=e.clientX-st.x;
+    const threshold=Math.min(90,Math.max(48,vp.clientWidth*0.16));
+    const flick=Math.abs(st.vx)>0.45&&Math.abs(dx)>28&&Math.sign(st.vx)===Math.sign(dx);
+    if(Math.abs(dx)>threshold||flick) bookPage(dx<0?1:-1);
+    else settle(); };
+  vp.addEventListener("pointerup",endSwipe);
+  vp.addEventListener("pointercancel",e=>{
+    if(start&&e.pointerId===start.id){ if(start.mode==="swipe")settle(); start=null; } });
+  vp.addEventListener("click",e=>{
+    if(Date.now()<suppressClickUntil){ e.preventDefault(); e.stopPropagation(); } },true);
   vp.addEventListener("touchmove",e=>{
     if(e.touches.length===2){ e.preventDefault();
       const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
@@ -1014,7 +1081,9 @@ function render(){ nav();
   setupInk(); setupBook(); window.scrollTo(0,0); }
 let lastNarrow=window.matchMedia("(max-width:640px)").matches;
 addEventListener("resize",()=>{ const n=window.matchMedia("(max-width:640px)").matches;
-  if(n!==lastNarrow){ lastNarrow=n; if(DATA&&view==="book")render(); } });
+  if(n!==lastNarrow){ lastNarrow=n;
+    if(bookState.sheet){ bookState.sheetX=n?34:16; bookState.sheetY=n?0:3; }
+    if(DATA&&view==="book")render(); } });
 fetch("./data.json").then(r=>r.json()).then(d=>{DATA=d;render();})
  .catch(()=>{$("#app").innerHTML="<div class='card'>データの読み込みに失敗したよ。ネット接続を確認して再読み込みしてね。</div>";});
 if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
