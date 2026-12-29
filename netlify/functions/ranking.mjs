@@ -34,6 +34,10 @@ function isIntIn(v, min, max) {
 }
 
 // 保存済みエントリを検証しつつ公開用に整形する (id は出さない)
+function currentWeekKey(){ const j=new Date(Date.now()+9*3600e3); const d=new Date(Date.UTC(j.getUTCFullYear(),j.getUTCMonth(),j.getUTCDate()));
+  const dow=(d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-dow); return d.toISOString().slice(0,10); }
+function weekScoreOf(e){ const w=e&&e.week; if(!w||w.key!==currentWeekKey())return 0;
+  return (w.correct||0)*5+(w.answered||0)+(w.days||0)*20; }
 function publicEntry(e, myId) {
   if (!e || typeof e !== "object") return null;
   if (typeof e.name !== "string" || !e.name) return null;
@@ -47,11 +51,13 @@ function publicEntry(e, myId) {
     correct: e.correct,
     answered: e.answered,
     updatedAt: typeof e.updatedAt === "string" ? e.updatedAt : null,
+    weekScore: weekScoreOf(e),
+    week: e.week && e.week.key===currentWeekKey() ? e.week : null,
     me: !!myId && e.id === myId,
   };
 }
 
-async function loadRanking(store, myId) {
+async function loadRanking(store, myId, scope) {
   const { blobs } = await store.list({ prefix: KEY_PREFIX });
   const raw = await Promise.all(
     blobs.map((b) => store.get(b.key, { type: "json" }).catch(() => null))
@@ -59,12 +65,18 @@ async function loadRanking(store, myId) {
   const entries = raw
     .map((e) => publicEntry(e, myId))
     .filter(Boolean)
-    .sort((a, b) => b.score - a.score || b.learned - a.learned || a.name.localeCompare(b.name, "ja"));
+    .sort((a, b) => scope==="week"
+      ? b.weekScore - a.weekScore || b.score - a.score || a.name.localeCompare(b.name, "ja")
+      : b.score - a.score || b.learned - a.learned || a.name.localeCompare(b.name, "ja"));
   const myIndex = entries.findIndex((e) => e.me);
+  const shown = scope==="week" ? entries.filter(e=>e.weekScore>0) : entries;
+  const myShownIndex = shown.findIndex((e) => e.me);
   return {
-    entries: entries.slice(0, MAX_ENTRIES),
-    total: entries.length,
-    myRank: myIndex >= 0 ? myIndex + 1 : null,
+    entries: shown.slice(0, scope==="week"?20:MAX_ENTRIES),
+    weekKey: currentWeekKey(),
+    total: shown.length,
+    myRank: scope==="week" ? (myShownIndex >= 0 ? myShownIndex + 1 : null)
+                           : (myIndex >= 0 ? myIndex + 1 : null),
   };
 }
 
@@ -75,7 +87,7 @@ export default async (req) => {
   if (req.method === "GET") {
     const myId = url.searchParams.get("id") || null;
     try {
-      return json(await loadRanking(store, myId));
+      return json(await loadRanking(store, myId, url.searchParams.get("scope")==="week"?"week":"total"));
     } catch (err) {
       console.error("ranking GET failed", err);
       return json({ error: "ランキングの読み込みに失敗しました" }, 500);
@@ -107,6 +119,15 @@ export default async (req) => {
       return json({ error: "スコアの内訳が不正です" }, 400);
     }
 
+    let week=null;
+    if(body?.week && typeof body.week==="object"){
+      const w=body.week;
+      if(typeof w.key!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(w.key)||
+         !isIntIn(w.answered,0,MAX_ANSWERED)||!isIntIn(w.correct,0,w.answered)||!isIntIn(w.days,0,7)){
+        return json({ error: "今週の記録が不正です" }, 400);
+      }
+      week={key:w.key,answered:w.answered,correct:w.correct,days:w.days};
+    }
     const entry = {
       id,
       name,
@@ -114,6 +135,7 @@ export default async (req) => {
       settled,
       correct,
       answered,
+      week,
       updatedAt: new Date().toISOString(),
     };
     try {
