@@ -587,6 +587,38 @@ html[data-theme="light"] .rank-row.me{background:linear-gradient(90deg,rgba(14,1
 html[data-theme="light"] .rank-score{color:var(--navy)}
 html[data-theme="light"] .rank-delta.down{background:var(--surface2);color:var(--muted)}
 html[data-theme="light"] .top-note{color:#d97706}
+
+/* ===== v1.4 継続の仕掛け ===== */
+.mot-grid{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:14px;margin:12px 0}
+@media(max-width:900px){.mot-grid{grid-template-columns:1fr}}
+.mot-card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow-card)}
+.mot-card h3{margin:0 0 10px;font-size:15px}
+.streak-big{font-size:30px;font-weight:900}
+.week-dots{display:flex;gap:6px;margin:10px 0}
+.week-dots span{flex:1;text-align:center;font-size:11px;color:var(--muted);font-weight:800}
+.week-dots i{display:block;width:26px;height:26px;line-height:26px;margin:3px auto 0;border-radius:50%;background:var(--surface2);font-style:normal}
+.week-dots .done i{background:linear-gradient(135deg,#ff7a59,#f2502f);color:#fff}
+.week-dots .freeze i{background:#bfe3f5;color:#0369a1}
+.week-dots .today i{outline:3px solid var(--blue);outline-offset:1px}
+.mission{margin:10px 0}.mission .mrow{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}
+.mission.done .mrow{color:var(--blue)}
+.mbar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:4px}
+.mbar i{display:block;height:100%;background:linear-gradient(90deg,#2dd4bf,#0e9f8a);border-radius:99px;transition:width .4s}
+.lv-title{font-size:20px;font-weight:900}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:10px}
+.badge{text-align:center;background:var(--surface2);border-radius:14px;padding:10px 6px;font-size:12px;font-weight:800}
+.badge .bic{font-size:26px;display:block}
+.badge.locked{opacity:.55;filter:grayscale(1)}
+.badge small{display:block;color:var(--muted);font-weight:700}
+.toast-wrap{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:18px}
+.toast{background:linear-gradient(135deg,#17233f,#0b4f46);color:#fff;border-radius:24px;padding:26px 30px;text-align:center;box-shadow:var(--shadow-pop);animation:feedback-pop .4s ease both;max-width:420px;position:relative;overflow:hidden}
+.toast .tic{font-size:52px}.toast h3{margin:6px 0}
+.scope-tabs{display:flex;gap:6px;margin:0 0 12px}
+.scope-tabs button{flex:1;padding:11px;font-weight:900}
+.scope-tabs button.on{background:var(--navy);color:#f2f6fb}
+html[data-theme="dark"] .scope-tabs button.on{background:#eef3fb;color:#17233f}
+.battle-vs{display:flex;justify-content:center;gap:18px;align-items:center;font-size:20px;font-weight:900;margin:14px 0}
+.battle-vs .bs{font-size:40px}
 </style>
 </head>
 <body>
@@ -599,7 +631,7 @@ html[data-theme="light"] .top-note{color:#d97706}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.3.1";
+const APP_VERSION="v1.4";
 /* 白基調/黒基調 切替 */
 function applyTheme(t){
  document.documentElement.dataset.theme=t;
@@ -627,11 +659,12 @@ const words=()=>DATA[store.deck];
 const key=(w,deck)=>((deck||store.deck)+":"+w.id);
 const prog=(w,deck)=>profile().progress[key(w,deck)]||null;
 const now=()=>Date.now();
-function record(w,ok,deck){ const p=profile(),k=key(w,deck),cur=p.progress[k]||{box:0,correct:0,wrong:0,due:0,last:0};
+function record(w,ok,deck){ const p=profile(),k=key(w,deck),existed=!!p.progress[k],wasDue=existed&&p.progress[k].due<=now(),cur=p.progress[k]||{box:0,correct:0,wrong:0,due:0,last:0};
   const intervals=[0,1,3,7,14,30];
   if(ok){cur.correct++;cur.box=Math.min(5,cur.box+1);cur.due=now()+intervals[cur.box]*864e5;}
   else{cur.wrong++;cur.box=0;cur.due=now()+10*60e3;}
-  cur.last=now(); p.progress[k]=cur; save(); }
+  cur.last=now(); p.progress[k]=cur; save();
+  try{gameRecord(ok,!existed,wasDue);}catch(e){} }
 function stats(){ const ws=words(); let learned=0,due=0,weak=0,correct=0,wrong=0,settled=0;
   for(const w of ws){const p=prog(w); if(p){learned++; correct+=p.correct; wrong+=p.wrong;
     if(p.due<=now())due++; if(p.wrong>p.correct)weak++; if(p.box>=3)settled++;}}
@@ -675,7 +708,7 @@ function weakList(){ const ws=words().filter(w=>{const p=prog(w);return p&&p.wro
 function home(){ const s=stats(),p=profile();
   const days=Math.ceil((new Date(p.examDate)-now())/864e5);
   const headline=s.due?`復習のタイミングが ${s.due}件あるよ`:(s.learned?"今日の復習は終わってるよ":"まずは3分から始めよう");
-  return deckControls()+`
+  return deckControls()+motivationHtml()+`
   ${installPrompt?`<div class="install-bar"><span class="grow">ホーム画面に追加するとアプリみたいに開けるよ</span><button class="primary" onclick="installPrompt.prompt()">追加する</button></div>`:""}
   <div class="home-grid">
    <div>
@@ -724,12 +757,16 @@ function cloze(w){ const ex=w.example||""; const ans=w.answer||w.word;
 function highlightEx(w){ const ex=w.bookExample||w.example||""; const ans=w.answer||w.word;
   const re=new RegExp("("+ans.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","i");
   return esc(ex).replace(new RegExp("("+esc(ans).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","i"),"<b>$1</b>"); }
-const TYPE_LABEL={meaning:"意味を選ぼう",spell:"英語で書こう",cloze:"文の中で",listen:"聞いて書こう"};
+const TYPE_LABEL={meaning:"意味を選ぼう",spell:"英語で書こう",cloze:"文の中で",listen:"聞いて書こう",battle:"⚔️ 友だち対戦"};
 function sessionView(){ const w=session.queue[session.i];
   if(!w) return resultsView();
   const type=session.types[session.i%session.types.length];
   let body="";
-  if(type==="meaning"){ body=`<div class="big">${esc(w.word)}</div>
+  if(type==="battle"){ body=`<div class="big-ja">${esc(w.meaning)}</div>
+    <div class="phon">${esc(w.pos||"")}・意味に合う英単語を入力してね</div>
+    <div class="row" style="margin-top:14px"><input id="spell" class="spell-input" type="text" autocomplete="off" autocapitalize="off" placeholder="英単語を入力" onkeydown="if(event.key==='Enter')answerBattle()">
+    <button class="primary" style="padding:14px 26px" onclick="answerBattle()">答える</button></div>`; }
+  else if(type==="meaning"){ body=`<div class="big">${esc(w.word)}</div>
     <div class="phon">${esc(w.phonetic||"")} ${esc(w.syllables||"")} <button class="ghost" onclick="speak('${esc(w.answer||w.word)}')">🔊 発音</button></div>
     <div class="choices">${choicesFor(w,"meaning").map(c=>`<button class="choice" onclick="answerChoice(${c.id===w.id},this)">${esc(c.meaning)}</button>`).join("")}</div>`; }
   else if(type==="cloze"){ body=`<div class="ex" style="font-size:22px;margin-top:10px">${esc(cloze(w))}</div>
@@ -804,6 +841,11 @@ function revealSelf(){ const w=session.queue[session.i];
 function answerDone(ok){ const w=session.queue[session.i]; record(w,ok,session.deck); session.streak=ok?(session.streak||0)+1:0; session.results.push({w,ok}); if(ok&&session.thorough&&!session.thorough.cleared.includes(w.id))session.thorough.cleared.push(w.id); nextQ(); }
 function nextQ(){ session.i++; render(); }
 function resultsView(){ const r=session.results,ok=r.filter(x=>x.ok).length,wrong=r.filter(x=>!x.ok);
+  if(session.battle)return battleResultsView();
+  if(!session.counted){session.counted=true;
+    if(session.thorough&&!wrong.length)gameEvent("thoroughClear");
+    if(session.test||session.thorough)gameEvent("test"); else gameEvent("course");
+    if((session.test||session.thorough)&&r.length>=10&&!wrong.length)gameEvent("perfect");}
   const th=session.thorough;
   if(th){
     if(!wrong.length) return `<div class="session-wrap">
@@ -862,13 +904,14 @@ function cardsView(){ if(!cardState) return deckControls()+`<div class="card" st
   const w=cardState.queue[cardState.i];
   if(!w){ const again=cardState.again, th=cardState.thorough;
     if(th){
-      if(!again.length) return `<div class="session-wrap">
+      if(!again.length){ if(!cardState.counted){cardState.counted=true;gameEvent("thoroughClear");}
+       return `<div class="session-wrap">
        <div class="conquer-hero">${confettiHtml(30)}<div class="big-trophy">🏆</div>
         <h2 style="margin:6px 0">範囲制覇！</h2>
         <div>${esc(th.label)} 全${th.total}件を${th.round}周で全部わかった</div></div>
        <div class="row" style="justify-content:center;margin-top:18px">
         <button class="primary" onclick="cardState=null;go('thorough')">別の範囲をやる</button>
-        <button class="ghost" onclick="cardState=null;go('home')">ホームへ</button></div></div>`;
+        <button class="ghost" onclick="cardState=null;go('home')">ホームへ</button></div></div>`;}
       const cleared=th.total-again.length, rate=th.total?Math.round(cleared/th.total*100):0;
       return `<div class="session-wrap">
        <div class="result-hero"><div>🎯 徹底カード ${th.round}周目おわり</div>
@@ -976,8 +1019,137 @@ function applyBookTransform(){ const b=$("#book"); if(!b)return;
 function renderBookOnly(){ render(); const el=document.querySelector('input[placeholder="検索"]');
   if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);} }
 
+
+/* ===== v1.4 継続の仕掛け ===== */
+function dayKey(ts){return new Date((ts||Date.now())+9*3600e3).toISOString().slice(0,10);}
+function shiftDay(key,n){const d=new Date(key+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function mondayOf(key){const d=new Date(key+"T00:00:00Z");const dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);return d.toISOString().slice(0,10);}
+function game(){const p=profile();if(!p.game)p.game={days:{},badges:{},missionPoints:0,claimed:{},tests:0,thoroughClears:0,perfect:0,battles:0,battleWins:0,spellCorrect:0,listenCorrect:0};
+  return p.game;}
+function dayStats(key){const g=game();if(!g.days[key])g.days[key]={answered:0,correct:0,newLearned:0,review:0,spell:0,listen:0,meaning:0,course:0,test:0};
+  return g.days[key];}
+function activityDays(){const set=new Set();
+  for(const v of Object.values(profile().progress))if(v.last)set.add(dayKey(v.last));
+  for(const [k,v] of Object.entries(game().days))if(v.answered>0||v.course>0||v.test>0)set.add(k);
+  return set;}
+function streakInfo(){const days=activityDays(),today=dayKey();
+  let cur=days.has(today)?today:shiftDay(today,-1),streak=0,freezeUsed=false;
+  while(true){if(days.has(cur)){streak++;cur=shiftDay(cur,-1);}
+    else if(!freezeUsed&&streak>0&&days.has(shiftDay(cur,-1))){freezeUsed=true;cur=shiftDay(cur,-1);}
+    else break;}
+  let longest=0,run=0,prev=null;
+  for(const k of [...days].sort()){run=(prev&&shiftDay(prev,1)===k)?run+1:1;longest=Math.max(longest,run);prev=k;}
+  return {streak,longest:Math.max(longest,streak),freezeUsed,totalDays:days.size,days};}
+function totals(){let learned=0,settled4=0,correct=0,answered=0;
+  for(const [k,v] of Object.entries(profile().progress)){
+    if(!k.startsWith("eiken2:")&&!k.startsWith("school:"))continue;
+    learned++;if((v.box||0)>=4)settled4++;correct+=v.correct||0;answered+=(v.correct||0)+(v.wrong||0);}
+  return {learned,settled4,correct,answered};}
+const TITLES=[[0,"はじめの一歩"],[300,"単語ハンター"],[800,"スペル職人"],[1600,"復習の達人"],[2800,"英単語ファイター"],[4500,"語彙の騎士"],[7000,"単語マイスター"],[10500,"LEXAエース"],[15500,"語彙の王者"],[23000,"LEXAマスター"]];
+function pointsInfo(){const t=totals(),g=game(),st=streakInfo();
+  const points=t.learned*10+t.settled4*30+t.correct*5+t.answered+st.totalDays*20+g.tests*20+g.thoroughClears*100+(g.missionPoints||0);
+  let lv=1;TITLES.forEach(([need],i)=>{if(points>=need)lv=i+1;});
+  const next=TITLES[lv]||null,curNeed=TITLES[lv-1][0];
+  return {points,lv,title:TITLES[lv-1][1],nextTitle:next?next[1]:null,
+    toNext:next?next[0]-points:0,progress:next?Math.round((points-curNeed)/(next[0]-curNeed)*100):100};}
+function weekStats(){const mon=mondayOf(dayKey());let answered=0,correct=0,days=0;
+  const act=activityDays();
+  for(let i=0;i<7;i++){const k=shiftDay(mon,i),d=game().days[k];
+    if(d){answered+=d.answered||0;correct+=d.correct||0;}
+    if(act.has(k))days++;}
+  return {key:mon,answered,correct,days,points:correct*5+answered+days*20};}
+const MISSION_POOL=[
+ {id:"new",label:()=>"新しい単語を12語覚える",goal:12,pts:30,val:d=>d.newLearned},
+ {id:"ans20",label:()=>"20問答える",goal:20,pts:20,val:d=>d.answered},
+ {id:"cor15",label:()=>"15問正解する",goal:15,pts:20,val:d=>d.correct},
+ {id:"spell10",label:()=>"書く問題を10問やる",goal:10,pts:20,val:d=>d.spell},
+ {id:"listen5",label:()=>"リスニングを5問やる",goal:5,pts:20,val:d=>d.listen},
+ {id:"mean10",label:()=>"意味選択を10問やる",goal:10,pts:20,val:d=>d.meaning},
+ {id:"test1",label:()=>"単語テストを1回やる",goal:1,pts:20,val:d=>d.test},
+ {id:"course1",label:()=>"コースを1回やり切る",goal:1,pts:20,val:d=>d.course},
+ {id:"review10",label:()=>"復習を10問やる",goal:10,pts:20,val:d=>d.review}];
+function todaysMissions(){const t=totals();
+  if(!t.learned)return MISSION_POOL.filter(m=>["new","ans20","course1"].includes(m.id));
+  const seed=[...dayKey()].reduce((a,c)=>a*31+c.charCodeAt(0),7);
+  const pool=[...MISSION_POOL];
+  for(let i=pool.length-1;i>0;i--){const j=Math.abs(seed*(i+7))%(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
+  return pool.slice(0,3);}
+function missionState(){const d=dayStats(dayKey());
+  return todaysMissions().map(m=>({...m,cur:Math.min(m.goal,m.val(d)||0),done:(m.val(d)||0)>=m.goal}));}
+const BADGES=[
+ {id:"first",icon:"🌱",name:"はじめの一歩",desc:"初解答",val:()=>totals().answered,goal:1},
+ {id:"test",icon:"📝",name:"初テスト",desc:"テスト1回",val:()=>game().tests,goal:1},
+ {id:"learn100",icon:"🎯",name:"100語ハンター",desc:"100語学習",val:()=>totals().learned,goal:100},
+ {id:"learn500",icon:"📚",name:"500語コレクター",desc:"500語学習",val:()=>totals().learned,goal:500},
+ {id:"settled100",icon:"💎",name:"定着100",desc:"定着100語",val:()=>totals().settled4,goal:100},
+ {id:"streak3",icon:"🔥",name:"3日連続",desc:"3日連続学習",val:()=>streakInfo().longest,goal:3},
+ {id:"streak7",icon:"🗓️",name:"1週間皆勤",desc:"7日連続学習",val:()=>streakInfo().longest,goal:7},
+ {id:"streak30",icon:"👑",name:"30日連続",desc:"30日連続学習",val:()=>streakInfo().longest,goal:30},
+ {id:"spell100",icon:"✏️",name:"書ける100",desc:"書く正解100",val:()=>game().spellCorrect,goal:100},
+ {id:"listen50",icon:"👂",name:"耳がいい50",desc:"リスニング正解50",val:()=>game().listenCorrect,goal:50},
+ {id:"perfect",icon:"💯",name:"パーフェクト",desc:"10問以上テスト全問正解",val:()=>game().perfect,goal:1},
+ {id:"thorough",icon:"🏆",name:"徹底制覇",desc:"徹底モード制覇",val:()=>game().thoroughClears,goal:1},
+ {id:"correct500",icon:"⚡",name:"正解500",desc:"累計500正解",val:()=>totals().correct,goal:500},
+ {id:"rank1",icon:"🥇",name:"ランキング1位",desc:"ランキング1位になる",val:()=>game().rank1?1:0,goal:1}];
+let toastQueue=[],toastShowing=false;
+function showToast(icon,title,sub){toastQueue.push({icon,title,sub});pumpToast();}
+function pumpToast(){if(toastShowing||!toastQueue.length)return;toastShowing=true;
+  const t=toastQueue.shift(),el=document.createElement("div");el.className="toast-wrap";
+  el.innerHTML=`<div class="toast">${confettiHtml(22)}<div class="tic">${t.icon}</div><h3>${esc(t.title)}</h3><div>${esc(t.sub)}</div></div>`;
+  document.body.appendChild(el);
+  setTimeout(()=>{el.remove();toastShowing=false;pumpToast();},2600);}
+function checkRewards(){const g=game();let changed=false;
+  for(const m of missionState()){const key=dayKey()+":"+m.id;
+    if(m.done&&!g.claimed[key]){g.claimed[key]=1;g.missionPoints=(g.missionPoints||0)+m.pts;changed=true;
+      showToast("🎉","ミッション達成！",m.label()+" +"+m.pts+"pt");}}
+  for(const b of BADGES){if(!g.badges[b.id]&&b.val()>=b.goal){g.badges[b.id]=dayKey();changed=true;
+    showToast(b.icon,"バッジ獲得！",b.name);}}
+  if(changed)save();}
+function gameRecord(ok,isNew,wasDue){const d=dayStats(dayKey()),g=game();
+  d.answered++;if(ok)d.correct++;if(isNew)d.newLearned++;if(wasDue)d.review++;
+  let type=null;
+  if(session&&session.queue&&session.queue[session.i])type=session.types[session.i%session.types.length];
+  if(type==="spell"||type==="cloze"){d.spell++;if(ok)g.spellCorrect++;}
+  if(type==="listen"){d.listen++;if(ok)g.listenCorrect++;}
+  if(type==="meaning")d.meaning++;
+  save();checkRewards();}
+function gameEvent(kind){const d=dayStats(dayKey()),g=game();
+  if(kind==="course")d.course++;
+  if(kind==="test"){d.test++;g.tests++;}
+  if(kind==="thoroughClear")g.thoroughClears++;
+  if(kind==="perfect")g.perfect++;
+  save();checkRewards();}
+let showBadges=false;
+function motivationHtml(){const st=streakInfo(),ms=missionState(),pi=pointsInfo(),wk=weekStats();
+  const mon=mondayOf(dayKey()),labels=["月","火","水","木","金","土","日"];
+  const dots=labels.map((l,i)=>{const k=shiftDay(mon,i);
+    const done=st.days.has(k),isToday=k===dayKey();
+    return `<span class="${done?"done":""}${isToday?" today":""}">${l}<i>${done?"✓":isToday?"・":""}</i></span>`;}).join("");
+  const doneCount=ms.filter(m=>m.done).length;
+  const badgeCount=BADGES.filter(b=>game().badges[b.id]).length;
+  return `<div class="mot-grid">
+   <div class="mot-card"><h3>🔥 連続記録</h3>
+    <div class="streak-big">${st.streak?st.streak+"日連続！":"また今日から始めよう"}</div>
+    <div class="week-dots">${dots}</div>
+    <div class="muted" style="font-size:13px">🧊 フリーズ1個（1日空いても守れる）<br>
+    累計${st.totalDays}日学習・今週${wk.points}pt<br>途切れても大丈夫。1問からでOK。</div></div>
+   <div class="mot-card"><h3>🎯 今日のミッション（${doneCount}/3）</h3>
+    ${ms.map(m=>`<div class="mission ${m.done?"done":""}"><div class="mrow">
+      <span>${m.done?"✅":"⬜"} ${m.label()}</span><span>+${m.pts}pt・${m.cur}/${m.goal}</span></div>
+      <div class="mbar"><i style="width:${Math.round(m.cur/m.goal*100)}%"></i></div></div>`).join("")}
+    <div class="muted" style="font-size:13px">毎日入れ替わるよ。達成でポイントGET！</div></div>
+   <div class="mot-card"><h3>⭐ レベル・称号</h3>
+    <div class="lv-title">Lv.${pi.lv} ${pi.title}</div>
+    <div class="muted" style="font-size:13px">${pi.points.toLocaleString()}pt${pi.nextTitle?`・次の称号「${pi.nextTitle}」まであと${pi.toNext.toLocaleString()}pt`:"・最高称号！"}</div>
+    <div class="mbar" style="margin:8px 0"><i style="width:${pi.progress}%"></i></div>
+    <button class="ghost" onclick="showBadges=!showBadges;render()">🏅 バッジ ${badgeCount}/${BADGES.length}${showBadges?"（閉じる）":"（見る）"}</button>
+    ${showBadges?`<div class="badge-grid">${BADGES.map(b=>{const got=!!game().badges[b.id];
+      return `<div class="badge ${got?"":"locked"}"><span class="bic">${b.icon}</span>${b.name}
+      <small>${got?"獲得済み":Math.min(b.val(),b.goal)+"/"+b.goal+"・"+b.desc}</small></div>`;}).join("")}</div>`:""}
+   </div></div>`;}
+
 /* ranking (Netlify Functions + Blobs)。スコア式はサーバー側と一致させる */
-let rankState={status:"idle",entries:[],total:0,myRank:null,error:"",submitting:false,submitted:false};
+let rankState={status:"idle",entries:[],total:0,myRank:null,error:"",submitting:false,submitted:false,scope:"total"};
 function rankingId(){ const p=profile();
   if(!p.rankingId){ p.rankingId=(crypto.randomUUID?crypto.randomUUID():
     "id-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)); save(); }
@@ -988,9 +1160,10 @@ function myScore(){ const p=profile(); let learned=0,settled=0,correct=0,answere
     learned++; if((v.box||0)>=3)settled++;
     correct+=v.correct||0; answered+=(v.correct||0)+(v.wrong||0); }
   return {learned,settled,correct,answered,score:learned*10+settled*30+correct*2}; }
+function setRankScope(scope){rankState.scope=scope;loadRanking();}
 async function loadRanking(){ rankState.status="loading"; rankState.error="";
   if(view==="ranking")render();
-  try{ const r=await fetch("/.netlify/functions/ranking?id="+encodeURIComponent(rankingId()));
+  try{ const r=await fetch("/.netlify/functions/ranking?id="+encodeURIComponent(rankingId())+"&scope="+rankState.scope);
     if(!r.ok)throw new Error("http "+r.status);
     const d=await r.json();
     rankState={...rankState,status:"ok",entries:d.entries||[],total:d.total||0,myRank:d.myRank};
@@ -1008,7 +1181,7 @@ async function submitRanking(){ const input=$("#rankName");
     const r=await fetch("/.netlify/functions/ranking",{method:"POST",
       headers:{"content-type":"application/json"},
       body:JSON.stringify({id:rankingId(),name,learned:s.learned,settled:s.settled,
-        correct:s.correct,answered:s.answered})});
+        correct:s.correct,answered:s.answered,week:weekStats()})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.error||("http "+r.status));
     rankState={...rankState,status:"ok",entries:d.entries||[],total:d.total||0,
@@ -1017,6 +1190,7 @@ async function submitRanking(){ const input=$("#rankName");
   }catch(e){ rankState.error="登録できなかったよ（"+e.message+"）。ネット接続を確認してみて。"; }
   rankState.submitting=false; if(view==="ranking")render(); }
 function noteRankDelta(){ const p=profile();
+  if(rankState.myRank===1&&!game().rank1){game().rank1=dayKey();save();checkRewards();}
   if(rankState.myRank&&p.lastRank&&p.lastRank!==rankState.myRank)
     rankState.delta=p.lastRank-rankState.myRank;
   if(rankState.myRank&&p.lastRank!==rankState.myRank){ p.lastRank=rankState.myRank; save(); } }
@@ -1035,18 +1209,18 @@ function rankingView(){ const s=myScore(),p=profile();
     const slot=(e,i)=>e?`<div class="slot p${i+1}">${i===0?'<div class="crown">👑</div>':`<div style="font-size:24px">${medals[i]}</div>`}
       <div class="avatar ${e.me?"me":""}">${esc([...e.name][0]||"?")}</div>
       <div class="pname">${esc(e.name)}${e.me?'<span class="me-badge">自分</span>':""}</div>
-      <div class="pscore">${e.score.toLocaleString()} pt</div>
+      <div class="pscore">${(rankState.scope==="week"?e.weekScore:e.score).toLocaleString()} pt</div>
       <div class="stand ${e.me?"me":""}">${i+1}</div></div>`:'<div class="slot"></div>';
     const podium=`<div class="podium-stage"><h3>🏆 TOP 3</h3><div class="podium">${slot(es[1],1)}${slot(es[0],0)}${slot(es[2],2)}</div></div>`;
     const rest=es.slice(3).map((e,j)=>{const i=j+3;return `<div class="rank-row ${e.me?"me":""}" style="animation-delay:${j*45}ms">
       <div class="rank-no">${i+1}</div>
       <div><div class="rank-name">${esc(e.name)}${e.me?'<span class="me-badge">自分</span>':""}</div>
-       <div class="rank-sub">学習済み ${e.learned}件・定着 ${e.settled}件・正解 ${e.correct}問</div></div>
-      <div class="rank-score">${e.score.toLocaleString()}<small> pt</small></div></div>`;}).join("");
+       <div class="rank-sub">${rankState.scope==="week"&&e.week?`今週 正解${e.week.correct}問・解答${e.week.answered}問・${e.week.days}日`:`学習済み ${e.learned}件・定着 ${e.settled}件・正解 ${e.correct}問`}</div></div>
+      <div class="rank-score">${(rankState.scope==="week"?e.weekScore:e.score).toLocaleString()}<small> pt</small></div></div>`;}).join("");
     list=podium+rest; }
   return `<div class="rank-wrap">
    <div class="rank-hero">
-    <div class="kicker">みんなのランキング${rankState.total?`（${rankState.total}人参加中）`:""}</div>
+    <div class="kicker">${rankState.scope==="week"?"📅 今週のランキング（月曜リセット）":"みんなのランキング"}${rankState.total?`（${rankState.total}人参加中）`:""}</div>
     <div class="myscore">${s.score.toLocaleString()}<small> pt</small></div>
     ${rankState.myRank===1?confettiHtml(30):""}
     <div>${rankState.myRank===1?`<span class="top-note">👑 いまトップ！</span> 今 <b>1位</b> だよ`
@@ -1070,8 +1244,101 @@ function rankingView(){ const s=myScore(),p=profile();
     ${rankState.submitted&&!rankState.error?`<p style="color:var(--blue);margin:10px 0 0">✅ 登録できたよ${rankState.myRank?`。今 ${rankState.myRank}位！`:""}</p>`:""}
     ${rankState.error&&rankState.status==="ok"?`<p style="color:var(--coral);margin:10px 0 0">${esc(rankState.error)}</p>`:""}
    </div>
-   <div class="panel"><h3>順位</h3>${list}</div>
+   <div class="panel"><div class="scope-tabs">
+     <button class="${rankState.scope==="total"?"on":""}" onclick="setRankScope('total')">通算ランキング</button>
+     <button class="${rankState.scope==="week"?"on":""}" onclick="setRankScope('week')">📅 今週のランキング</button></div>
+    <h3>順位</h3>${list}
+    ${rankState.scope==="week"?`<p class="muted" style="font-size:13px">今週pt＝正解×5＋解答数＋学習日×20。毎週月曜にリセットされるよ。スコアを更新すると今週分も反映される。</p>`:""}</div>
+   ${battlePanel()}
   </div>`; }
+
+
+/* ===== 友だち対戦 ===== */
+let battleState={status:"idle",error:"",result:null,code:""};
+function battleName(){const p=profile();return p.rankingName||(store.current!=="ゲスト"?store.current:"");}
+function battlePanel(){const b=battleState;
+  return `<div class="panel"><h3>⚔️ 友だち対戦</h3>
+   <p class="muted" style="margin:0 0 12px;font-size:14px">同じ10問（英検2級 頻出・標準、意味→英単語入力）でスコア比べ。対戦を作ると6文字コードが出るから、友だちに渡してね。</p>
+   <div class="row">
+    <input id="battleName" type="text" maxlength="20" placeholder="ニックネーム" value="${esc(battleName())}" style="flex:1;min-width:140px">
+    <button class="primary" style="padding:11px 22px" onclick="startBattleCreate()">対戦を作って10問解く</button></div>
+   <div class="row" style="margin-top:10px">
+    <input id="battleCode" type="text" maxlength="6" placeholder="対戦コード（6文字）" style="flex:1;min-width:140px;text-transform:uppercase">
+    <button class="ghost" style="padding:11px 22px" onclick="startBattleJoin()">コードで挑戦する</button></div>
+   ${b.error?`<p style="color:var(--coral);font-weight:800">${esc(b.error)}</p>`:""}
+   ${b.result?battleResultHtml(b.result):""}
+  </div>`;}
+function battleResultHtml(r){const host=r.host,guest=r.guest;
+  if(!guest)return `<div style="text-align:center;margin-top:14px">
+    <div>対戦コード</div><div class="sync-code">${esc(r.code)}</div>
+    <div class="muted" style="margin-top:8px">${esc(host.name)} さんのスコア ${host.score}/10。コードを友だちに渡して挑戦してもらおう！</div>
+    <button class="ghost" style="margin-top:10px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(r.code)}');alert('コードをコピーしたよ')">コードをコピー</button></div>`;
+  const win=guest.score>host.score?"guest":guest.score<host.score?"host":"draw";
+  return `<div style="text-align:center;margin-top:14px">${win!=="draw"?confettiHtml(22):""}
+   <div class="battle-vs"><span>${esc(host.name)}<div class="bs">${host.score}</div></span><span>VS</span>
+   <span>${esc(guest.name)}<div class="bs">${guest.score}</div></span></div>
+   <div style="font-size:20px;font-weight:900">${win==="draw"?"🤝 引き分け！":win==="guest"?"🏆 "+esc(guest.name)+" さんの勝ち！":"🏆 "+esc(host.name)+" さんの勝ち！"}</div></div>`;}
+function startBattleCreate(){const name=(($("#battleName")||{}).value||"").trim();
+  if(!name){alert("ニックネームを入れてね");return;}
+  profile().rankingName=name;save();
+  const pool=DATA.eiken2.filter(w=>w.level<=2);
+  const q=shuffle(pool).slice(0,10);
+  session={queue:q,i:0,results:[],types:["battle"],test:false,streak:0,deck:"eiken2",
+    battle:{mode:"create",name,answers:[]}};
+  view="session";render();}
+async function startBattleJoin(){const name=(($("#battleName")||{}).value||"").trim();
+  const code=(($("#battleCode")||{}).value||"").trim().toUpperCase();
+  if(!name){alert("ニックネームを入れてね");return;}
+  if(!/^[A-Z0-9]{6}$/.test(code)){alert("対戦コードは6文字だよ");return;}
+  profile().rankingName=name;save();
+  battleState.error="";render();
+  try{const r=await fetch("/.netlify/functions/battle?code="+encodeURIComponent(code));
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||("http "+r.status));
+    if(d.guest)throw new Error("この対戦はもう挑戦済みだよ");
+    const byId=new Map(DATA.eiken2.map(w=>[w.id,w]));
+    const q=d.wordIds.map(id=>byId.get(id)).filter(Boolean);
+    if(q.length!==10)throw new Error("問題を読み込めなかったよ");
+    session={queue:q,i:0,results:[],types:["battle"],test:false,streak:0,deck:"eiken2",
+      battle:{mode:"join",name,code,host:d.host,answers:[]}};
+    view="session";render();
+  }catch(e){battleState.error=e.message;if(view==="ranking")render();}}
+function answerBattle(){const w=session.queue[session.i],v=($("#spell").value||"").trim();
+  const ok=v.toLowerCase().replace(/\s+/g," ")===(w.answer||w.word).toLowerCase();
+  session.battle.answers.push(v);session.results.push({w,ok});
+  session.streak=ok?(session.streak||0)+1:0;
+  feedback(w,ok,ok?"":`<span class="muted" style="font-size:15px">あなたの答え: ${esc(v||"（空欄）")}</span>`);}
+function battleResultsView(){const b=session.battle,r=session.results,ok=r.filter(x=>x.ok).length;
+  if(!b.submitted&&!b.submitting){b.submitting=true;
+    (async()=>{try{
+      const payload={name:b.name,answers:b.answers,score:ok};
+      let res;
+      if(b.mode==="create")res=await fetch("/.netlify/functions/battle",{method:"POST",
+        headers:{"content-type":"application/json"},
+        body:JSON.stringify({...payload,wordIds:session.queue.map(w=>w.id)})});
+      else res=await fetch("/.netlify/functions/battle",{method:"PUT",
+        headers:{"content-type":"application/json"},
+        body:JSON.stringify({...payload,code:b.code})});
+      const d=await res.json().catch(()=>({}));
+      if(!res.ok)throw new Error(d.error||("http "+res.status));
+      b.result=d;b.submitted=true;
+      const g=game();g.battles++;
+      const mine=b.mode==="create"?d.host:d.guest,other=b.mode==="create"?d.guest:d.host;
+      if(other&&mine.score>other.score)g.battleWins++;
+      save();checkRewards();
+    }catch(e){b.error=e.message;}
+    b.submitting=false;if(view==="session")render();})();}
+  return `<div class="session-wrap">
+   <div class="result-hero"><div>⚔️ 友だち対戦 結果</div>
+    <div class="score">${ok} / ${r.length}問</div>
+    ${b.submitting?`<div>登録中…</div>`:""}
+    ${b.error?`<div>登録できなかったよ（${esc(b.error)}）</div>`:""}
+    ${b.result?battleResultHtml(b.result):""}</div>
+   <div class="panel"><h3>答え合わせ</h3>
+    ${r.map((x,i)=>`<div class="wrong-item"><span>${x.ok?"⭕":"❌"}</span><b>${esc(x.w.word)}</b>
+     <span>${esc(x.w.meaning)}</span><span class="muted">あなた: ${esc(b.answers[i]||"（空欄）")}</span></div>`).join("")}
+   </div>
+   <p style="text-align:center;margin-top:18px"><button class="ghost" onclick="session=null;go('ranking')">ランキングへ</button></p></div>`;}
 
 /* ===== テスト範囲徹底モード ===== */
 let thoroughSel=null;
