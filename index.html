@@ -619,6 +619,30 @@ html[data-theme="light"] .top-note{color:#d97706}
 html[data-theme="dark"] .scope-tabs button.on{background:#eef3fb;color:#17233f}
 .battle-vs{display:flex;justify-content:center;gap:18px;align-items:center;font-size:20px;font-weight:900;margin:14px 0}
 .battle-vs .bs{font-size:40px}
+
+/* ===== v1.5 ストーリー風シェア画像 ===== */
+.story-open{width:100%;margin-top:12px;padding:13px;font-weight:900}
+.story-modal-wrap{position:fixed;inset:0;z-index:90;background:rgba(4,8,18,.66);
+ backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;
+ padding:16px;overflow:auto}
+.story-modal{background:var(--card);color:var(--ink);border:1px solid var(--line);
+ border-radius:26px;box-shadow:var(--shadow-pop);padding:22px;width:min(580px,100%);
+ max-height:calc(100dvh - 32px);overflow:auto;animation:feedback-pop .3s ease both}
+.story-modal h3{margin:0 0 4px;font-size:20px}
+.story-layout{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start;margin-top:14px}
+.story-preview{width:min(220px,62vw);aspect-ratio:9/16;object-fit:cover;border-radius:20px;
+ border:1px solid var(--line);box-shadow:var(--shadow-card);display:block;background:var(--surface2)}
+@media(max-width:560px){.story-layout{grid-template-columns:1fr}.story-preview{margin:0 auto}}
+.story-field{margin:0 0 14px}
+.story-field>label{display:block;font-size:13px;font-weight:900;color:var(--muted);margin-bottom:7px}
+.story-designs,.story-presets{display:flex;gap:7px;flex-wrap:wrap}
+.story-designs button,.story-presets button{padding:8px 12px;font-size:13px;font-weight:900}
+.story-designs button.on{outline:3px solid var(--blue);outline-offset:1px}
+#storyMessage{width:100%}
+.story-name-toggle{display:flex;gap:8px;align-items:center;font-weight:800;cursor:pointer}
+.story-name-toggle input{width:20px;height:20px;accent-color:var(--blue)}
+.story-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.story-actions button{padding:13px 20px;font-weight:900}
 </style>
 </head>
 <body>
@@ -631,7 +655,7 @@ html[data-theme="dark"] .scope-tabs button.on{background:#eef3fb;color:#17233f}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.4";
+const APP_VERSION="v1.5";
 /* 白基調/黒基調 切替 */
 function applyTheme(t){
  document.documentElement.dataset.theme=t;
@@ -853,7 +877,8 @@ function resultsView(){ const r=session.results,ok=r.filter(x=>x.ok).length,wron
       <h2 style="margin:6px 0">範囲制覇！</h2>
       <div>${esc(th.label)} 全${th.total}件を${th.round}周で全問正解</div></div>
      <div class="row" style="justify-content:center;margin-top:18px">
-      <button class="primary" onclick="go('thorough')">別の範囲をやる</button>
+      <button class="primary" onclick="openStory('result',${th.total},${th.total})">📸 ストーリー画像を作る</button>
+      <button class="ghost" onclick="go('thorough')">別の範囲をやる</button>
       <button class="ghost" onclick="go('home')">ホームへ</button></div></div>`;
     const rate=th.total?Math.round(th.cleared.length/th.total*100):0;
     return `<div class="session-wrap">
@@ -863,6 +888,7 @@ function resultsView(){ const r=session.results,ok=r.filter(x=>x.ok).length,wron
      <div class="panel"><h3>ミスした単語（${wrong.length}件）</h3>
       ${wrong.map(x=>`<div class="wrong-item"><b>${esc(x.w.word)}</b><span class="muted">${esc(x.w.phonetic||"")}</span><span>${esc(x.w.meaning)}</span></div>`).join("")}
       <div class="row" style="margin-top:14px">
+       <button class="ghost" style="padding:13px 28px" onclick="openStory('result',${ok},${r.length})">📸 ストーリー画像を作る</button>
        <button class="primary" style="padding:13px 28px" onclick="thoroughNextRound()">ミスだけ${th.round+1}周目へ</button>
        <button class="ghost" onclick="go('home')">いったんやめる</button></div></div></div>`;
   }
@@ -881,7 +907,9 @@ function resultsView(){ const r=session.results,ok=r.filter(x=>x.ok).length,wron
     <div class="row" style="margin-top:14px">
      <button class="primary" onclick="startCards([${wrong.map(x=>x.w.id).join(",")}])">間違えた単語をカードで復習</button>
      <button class="ghost" onclick="retryWrong([${wrong.map(x=>x.w.id).join(",")}])">間違えた単語だけ再テスト</button></div></div>`:""}
-   <p style="text-align:center;margin-top:18px"><button class="ghost" onclick="go('home')">ホームへ</button></p></div>`; }
+   <div class="row" style="justify-content:center;margin-top:18px">
+    <button class="primary" style="padding:13px 28px" onclick="openStory('result',${ok},${r.length})">📸 ストーリー画像を作る</button>
+    <button class="ghost" onclick="go('home')">ホームへ</button></div></div>`; }
 function retryWrong(ids){ const deck=(session&&session.deck)||store.deck;
   session={queue:DATA[deck].filter(w=>ids.includes(w.id)),i:0,results:[],types:["meaning","spell","cloze","listen"],test:true,streak:0,deck}; view="session"; render(); }
 function rangeSelect(id){ return `<select id="${id}"><option value="all">全部</option><option value="due">復習期限</option>
@@ -1137,7 +1165,8 @@ function motivationHtml(){const st=streakInfo(),ms=missionState(),pi=pointsInfo(
     ${ms.map(m=>`<div class="mission ${m.done?"done":""}"><div class="mrow">
       <span>${m.done?"✅":"⬜"} ${m.label()}</span><span>+${m.pts}pt・${m.cur}/${m.goal}</span></div>
       <div class="mbar"><i style="width:${Math.round(m.cur/m.goal*100)}%"></i></div></div>`).join("")}
-    <div class="muted" style="font-size:13px">毎日入れ替わるよ。達成でポイントGET！</div></div>
+    <div class="muted" style="font-size:13px">毎日入れ替わるよ。達成でポイントGET！</div>
+    <button class="primary story-open" onclick="openStory('home')">📸 ストーリー画像を作る</button></div>
    <div class="mot-card"><h3>⭐ レベル・称号</h3>
     <div class="lv-title">Lv.${pi.lv} ${pi.title}</div>
     <div class="muted" style="font-size:13px">${pi.points.toLocaleString()}pt${pi.nextTitle?`・次の称号「${pi.nextTitle}」まであと${pi.toNext.toLocaleString()}pt`:"・最高称号！"}</div>
@@ -1147,6 +1176,221 @@ function motivationHtml(){const st=streakInfo(),ms=missionState(),pi=pointsInfo(
       return `<div class="badge ${got?"":"locked"}"><span class="bic">${b.icon}</span>${b.name}
       <small>${got?"獲得済み":Math.min(b.val(),b.goal)+"/"+b.goal+"・"+b.desc}</small></div>`;}).join("")}</div>`:""}
    </div></div>`;}
+
+
+/* ===== v1.5 ストーリー風シェア画像 (1080x1920 canvas) ===== */
+let storyState=null;
+const STORY_DESIGNS={
+ navy:{label:"🌌 ネイビー",bg:["#070d1a","#123a5e","#0a5c4e"],ink:"#ffffff",sub:"#b9c9e4",
+  panel:"rgba(255,255,255,.10)",accent:"#2dd4bf",accent2:"#ff7a59",chip:"rgba(255,255,255,.16)"},
+ sunset:{label:"🌇 サンセット",bg:["#2b1055","#93336b","#ff7a59"],ink:"#ffffff",sub:"#ffd9c9",
+  panel:"rgba(255,255,255,.14)",accent:"#ffd166",accent2:"#ffe27a",chip:"rgba(255,255,255,.18)"},
+ mint:{label:"🌿 ミント",bg:["#eafff5","#b8f1dd","#7dd3fc"],ink:"#0b2e2a",sub:"#33665e",
+  panel:"rgba(255,255,255,.62)",accent:"#0e9f8a",accent2:"#e8502f",chip:"rgba(255,255,255,.7)"}};
+const STORY_PRESETS=["今日もコツコツ！","テストに向けて前進中","連続記録、更新中🔥","単語、覚えてきた！","3分でもやるのが大事"];
+function openStory(kind,ok,total){
+ let design="navy";
+ try{design=localStorage.getItem("vocabPWA.storyDesign")||"navy";}catch(e){}
+ if(!STORY_DESIGNS[design])design="navy";
+ storyState={kind:kind||"home",ok:ok||0,total:total||0,design:design,showName:true,
+  message:kind==="result"?"やった！今日の分クリア":"今日もコツコツ！"};
+ renderStoryModal();
+}
+function closeStory(){const el=document.getElementById("storyModal");if(el)el.remove();storyState=null;}
+function renderStoryModal(){
+ const old=document.getElementById("storyModal");if(old)old.remove();
+ const wrap=document.createElement("div");
+ wrap.id="storyModal";wrap.className="story-modal-wrap";
+ wrap.innerHTML=`<div class="story-modal" role="dialog" aria-modal="true" aria-label="ストーリー画像を作る">
+  <h3>📸 ストーリー画像を作る</h3>
+  <div class="muted" style="font-size:13px">1080×1920の画像だよ。デザインとひとことを選んでシェアしてね。</div>
+  <div class="story-layout">
+   <img id="storyPreview" class="story-preview" alt="ストーリー画像のプレビュー">
+   <div>
+    <div class="story-field"><label>デザイン</label><div class="story-designs">
+     ${Object.entries(STORY_DESIGNS).map(([k,d])=>`<button type="button" class="story-design ${storyState.design===k?"on":""}" data-design="${k}" onclick="setStoryDesign('${k}')">${d.label}</button>`).join("")}
+    </div></div>
+    <div class="story-field"><label>ひとこと</label>
+     <div class="story-presets" style="margin-bottom:8px">
+      ${STORY_PRESETS.map(m=>`<button type="button" onclick="setStoryMessage(this.textContent)">${esc(m)}</button>`).join("")}
+     </div>
+     <input id="storyMessage" type="text" maxlength="40" value="${esc(storyState.message)}"
+      placeholder="ひとことを自由に書けるよ"
+      oninput="storyState.message=this.value;updateStoryPreview()">
+    </div>
+    <div class="story-field">
+     <label class="story-name-toggle"><input id="storyShowName" type="checkbox" checked
+      onchange="storyState.showName=this.checked;updateStoryPreview()">名前を表示する</label>
+    </div>
+    <div class="muted" style="font-size:12.5px">シェアシートが使えない端末では、画像を保存する形になるよ。</div>
+   </div>
+  </div>
+  <canvas id="storyCanvas" width="1080" height="1920" style="display:none"></canvas>
+  <div class="story-actions">
+   <button class="primary grow" onclick="shareStory()">📤 シェアする</button>
+   <button class="ghost" onclick="downloadStory()">⬇️ 保存する</button>
+   <button class="ghost" onclick="closeStory()">閉じる</button>
+  </div>
+  <p id="storyStatus" class="muted" style="margin:10px 0 0;font-weight:800"></p>
+ </div>`;
+ document.body.appendChild(wrap);
+ wrap.addEventListener("click",e=>{if(e.target===wrap)closeStory();});
+ updateStoryPreview();
+}
+function setStoryDesign(d){if(!storyState||!STORY_DESIGNS[d])return;storyState.design=d;
+ try{localStorage.setItem("vocabPWA.storyDesign",d);}catch(e){}
+ document.querySelectorAll(".story-design").forEach(b=>b.classList.toggle("on",b.dataset.design===d));
+ updateStoryPreview();}
+function setStoryMessage(m){if(!storyState)return;storyState.message=m;
+ const i=document.getElementById("storyMessage");if(i)i.value=m;updateStoryPreview();}
+function updateStoryPreview(){const c=document.getElementById("storyCanvas");
+ if(!c||!storyState)return;drawStory(c);
+ const img=document.getElementById("storyPreview");
+ if(img)img.src=c.toDataURL("image/png");}
+function storyRR(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
+ ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+ ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function storyFont(ctx,size,weight){ctx.font=(weight||900)+" "+size+"px \"Hiragino Sans\",\"Hiragino Kaku Gothic ProN\",\"Noto Sans JP\",sans-serif";}
+function storyFit(ctx,text,maxW,base,weight){let s=base;storyFont(ctx,s,weight);
+ while(ctx.measureText(text).width>maxW&&s>26){s-=4;storyFont(ctx,s,weight);}return s;}
+function storyWrap(ctx,text,maxW,maxLines){const lines=[];let line="";
+ for(const ch of String(text||"")){if(ctx.measureText(line+ch).width>maxW&&line){lines.push(line);line=ch;
+   if(lines.length>=maxLines)break;}else line+=ch;}
+ if(line&&lines.length<maxLines)lines.push(line);
+ if(lines.length===maxLines&&[...String(text||"")].join("").length>lines.join("").length)
+  lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+"…";
+ return lines.length?lines:[""];}
+function drawStory(canvas){
+ const d=STORY_DESIGNS[storyState.design],ctx=canvas.getContext("2d"),W=1080,H=1920;
+ const st=streakInfo(),pi=pointsInfo(),ms=missionState(),wk=weekStats();
+ const gotBadges=BADGES.filter(b=>game().badges[b.id]);
+ const doneCount=ms.filter(m=>m.done).length;
+ const grad=ctx.createLinearGradient(0,0,W,H);
+ grad.addColorStop(0,d.bg[0]);grad.addColorStop(.55,d.bg[1]);grad.addColorStop(1,d.bg[2]);
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ /* decorative glows */
+ ctx.globalAlpha=.20;ctx.fillStyle=d.accent;
+ ctx.beginPath();ctx.arc(1010,120,300,0,Math.PI*2);ctx.fill();
+ ctx.globalAlpha=.14;ctx.fillStyle=d.accent2;
+ ctx.beginPath();ctx.arc(30,1760,340,0,Math.PI*2);ctx.fill();
+ ctx.globalAlpha=1;
+ /* header: logo + date (+name) */
+ storyRR(ctx,72,78,96,96,26);ctx.fillStyle=d.ink;ctx.fill();
+ ctx.fillStyle=d.bg[0];ctx.textAlign="center";ctx.textBaseline="middle";
+ storyFont(ctx,58);ctx.fillText("L.",120,130);
+ ctx.textAlign="left";ctx.fillStyle=d.ink;storyFont(ctx,62);
+ try{ctx.letterSpacing="14px";}catch(e){}
+ ctx.fillText("LEXA",196,118);
+ try{ctx.letterSpacing="0px";}catch(e){}
+ ctx.fillStyle=d.sub;storyFont(ctx,30,700);
+ ctx.fillText("書いて覚える英単語",198,168);
+ const dow=["日","月","火","水","木","金","土"][new Date(dayKey()+"T00:00:00Z").getUTCDay()];
+ ctx.textAlign="right";ctx.fillStyle=d.ink;storyFont(ctx,40);
+ ctx.fillText(dayKey().replace(/-/g,"/")+"（"+dow+"）",1008,112);
+ if(storyState.showName){const name=profile().rankingName||store.current;
+  ctx.fillStyle=d.sub;storyFont(ctx,34,800);
+  const nm=name+" の記録";storyFit(ctx,nm,430,34,800);ctx.fillText(nm,1008,164);}
+ /* hero panel */
+ storyRR(ctx,72,252,936,452,52);ctx.fillStyle=d.panel;ctx.fill();
+ ctx.textAlign="center";
+ if(storyState.kind==="result"&&storyState.total>0){
+  ctx.fillStyle=d.accent;storyFont(ctx,42);ctx.fillText("🎉 今日の結果",W/2,338);
+  ctx.fillStyle=d.ink;storyFont(ctx,176);
+  ctx.fillText(storyState.ok+"/"+storyState.total+"問",W/2,502);
+  ctx.fillStyle=d.accent2;storyFont(ctx,92);ctx.fillText("正解！",W/2,632);
+ }else{
+  ctx.fillStyle=d.accent;storyFont(ctx,42);ctx.fillText("🔥 連続記録",W/2,338);
+  ctx.fillStyle=d.ink;
+  const big=st.streak?st.streak+"日連続！":"今日からスタート";
+  storyFit(ctx,big,850,150);ctx.fillText(big,W/2,500);
+  ctx.fillStyle=d.sub;storyFont(ctx,40,800);
+  ctx.fillText("累計 "+st.totalDays+"日学習中",W/2,632);
+ }
+ /* stats row: level/points + week */
+ storyRR(ctx,72,744,452,292,44);ctx.fillStyle=d.panel;ctx.fill();
+ storyRR(ctx,556,744,452,292,44);ctx.fillStyle=d.panel;ctx.fill();
+ ctx.textAlign="left";ctx.fillStyle=d.sub;storyFont(ctx,34,800);
+ ctx.fillText("⭐ レベル・称号",116,806);
+ ctx.fillStyle=d.ink;storyFont(ctx,84);ctx.fillText("Lv."+pi.lv,116,896);
+ const tw=ctx.measureText("Lv."+pi.lv).width;
+ ctx.fillStyle=d.accent;storyFit(ctx,pi.title,452-88-tw-18,46);
+ ctx.fillText(pi.title,116+tw+18,900);
+ ctx.fillStyle=d.sub;storyFont(ctx,42,800);
+ ctx.fillText(pi.points.toLocaleString()+" pt",116,978);
+ ctx.fillStyle=d.sub;storyFont(ctx,34,800);ctx.fillText("📅 今週の学習",600,806);
+ ctx.fillStyle=d.ink;storyFont(ctx,84);ctx.fillText(wk.days+"日",600,896);
+ ctx.fillStyle=d.sub;storyFont(ctx,34,800);ctx.fillText("今週 "+wk.points.toLocaleString()+"pt",600,964);
+ /* week dots */
+ const mon=mondayOf(dayKey()),labels=["月","火","水","木","金","土","日"];
+ labels.forEach((l,i)=>{const k=shiftDay(mon,i),done=st.days.has(k);
+  const cx=632+i*54,cy=1008;
+  ctx.beginPath();ctx.arc(cx,cy,21,0,Math.PI*2);
+  ctx.fillStyle=done?d.accent:d.chip;ctx.fill();
+  ctx.fillStyle=done?"#ffffff":d.sub;ctx.textAlign="center";storyFont(ctx,24,800);
+  ctx.fillText(done?"✓":l,cx,cy+1);});
+ /* missions */
+ storyRR(ctx,72,1076,936,372,44);ctx.fillStyle=d.panel;ctx.fill();
+ ctx.textAlign="left";ctx.fillStyle=d.ink;storyFont(ctx,44);
+ ctx.fillText("🎯 今日のミッション",116,1148);
+ ctx.textAlign="right";ctx.fillStyle=d.accent;storyFont(ctx,44);
+ ctx.fillText(doneCount+"/3 達成",964,1148);
+ ms.forEach((m,i)=>{const y=1232+i*76;
+  ctx.textAlign="left";ctx.fillStyle=m.done?d.accent:d.sub;storyFont(ctx,40);
+  ctx.fillText(m.done?"✅":"⬜",116,y);
+  ctx.fillStyle=d.ink;storyFit(ctx,m.label(),620,40,800);ctx.fillText(m.label(),186,y);
+  ctx.textAlign="right";ctx.fillStyle=d.sub;storyFont(ctx,36,800);
+  ctx.fillText(m.cur+"/"+m.goal,964,y);
+  storyRR(ctx,186,y+26,778,12,6);ctx.fillStyle=d.chip;ctx.fill();
+  if(m.goal>0&&m.cur>0){storyRR(ctx,186,y+26,Math.max(12,778*Math.min(1,m.cur/m.goal)),12,6);
+   ctx.fillStyle=d.accent;ctx.fill();}});
+ /* badges */
+ storyRR(ctx,72,1488,936,132,44);ctx.fillStyle=d.panel;ctx.fill();
+ ctx.textAlign="left";ctx.fillStyle=d.ink;storyFont(ctx,42);
+ ctx.fillText("🏅 バッジ "+gotBadges.length+"/"+BADGES.length,116,1556);
+ ctx.textAlign="right";storyFont(ctx,52);
+ ctx.fillText(gotBadges.length?gotBadges.slice(0,7).map(b=>b.icon).join(" "):"これから集めよう",964,1556);
+ /* message */
+ const msg=(storyState.message||"").trim();
+ if(msg){storyRR(ctx,72,1652,936,150,44);ctx.fillStyle=d.chip;ctx.fill();
+  ctx.textAlign="center";ctx.fillStyle=d.ink;storyFont(ctx,52);
+  const lines=storyWrap(ctx,"「"+msg+"」",820,2);
+  lines.forEach((ln,i)=>ctx.fillText(ln,W/2,1727+(i-(lines.length-1)/2)*62));}
+ /* footer */
+ ctx.textAlign="center";ctx.fillStyle=d.ink;storyFont(ctx,36);
+ ctx.fillText("LEXAで英単語 ・ 英検2級＋学校DataBase 1700",W/2,1862);
+ ctx.fillStyle=d.sub;storyFont(ctx,28,700);
+ ctx.fillText("stirring-hamster-8a4369.netlify.app",W/2,1898);
+ ctx.textAlign="left";ctx.textBaseline="alphabetic";
+}
+function storyBlob(){return new Promise(res=>{const c=document.getElementById("storyCanvas");
+ if(!c)return res(null);
+ if(c.toBlob)c.toBlob(b=>res(b),"image/png");else res(null);});}
+async function shareStory(){
+ const status=document.getElementById("storyStatus");
+ const blob=await storyBlob();
+ if(!blob){downloadStory();return;}
+ const file=new File([blob],"lexa-story.png",{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:"LEXA 今日の記録",
+    text:storyState?storyState.message:""});
+   if(status)status.textContent="シェアできたよ！";}
+  catch(e){if(e&&e.name!=="AbortError")downloadStory(blob);}
+ }else downloadStory(blob);
+}
+function downloadStory(blob){
+ const status=document.getElementById("storyStatus");
+ const saveBlob=b=>{const url=URL.createObjectURL(b);
+  const a=document.createElement("a");a.href=url;a.download="lexa-story.png";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  if(status)status.textContent="画像を保存したよ。ストーリーに載せてね！";};
+ if(blob){saveBlob(blob);return;}
+ storyBlob().then(b=>{if(b)saveBlob(b);
+  else{const c=document.getElementById("storyCanvas");
+   if(c){const a=document.createElement("a");a.href=c.toDataURL("image/png");
+    a.download="lexa-story.png";document.body.appendChild(a);a.click();a.remove();
+    if(status)status.textContent="画像を保存したよ。ストーリーに載せてね！";}}});
+}
 
 /* ranking (Netlify Functions + Blobs)。スコア式はサーバー側と一致させる */
 let rankState={status:"idle",entries:[],total:0,myRank:null,error:"",submitting:false,submitted:false,scope:"total"};
