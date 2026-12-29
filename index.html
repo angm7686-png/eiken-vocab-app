@@ -643,6 +643,39 @@ html[data-theme="dark"] .scope-tabs button.on{background:#eef3fb;color:#17233f}
 .story-name-toggle input{width:20px;height:20px;accent-color:var(--blue)}
 .story-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
 .story-actions button{padding:13px 20px;font-weight:900}
+
+/* ===== v1.6 ペア連続記録 / カウントダウン / 今日の1対1 ===== */
+.v16-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+@media(max-width:900px){.v16-grid{grid-template-columns:1fr}}
+.v16-card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow-card);margin:0}
+.v16-card.wide{margin:12px 0}
+.v16-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.v16-head h3{margin:0;font-size:16px}
+.v16-pill{background:var(--coralbg);color:var(--coral);border-radius:99px;padding:5px 12px;font-weight:900;font-size:13px}
+.v16-pill.amber{background:#fef3c7;color:#92400e}
+html[data-theme="dark"] .v16-pill.amber{background:#3a2c07;color:#f2c14e}
+.pair-code{font-size:34px;font-weight:900;letter-spacing:.22em;text-align:center;background:#fef3c7;color:#92400e;border-radius:16px;padding:14px 8px;margin:12px 0}
+html[data-theme="dark"] .pair-code{background:#3a2c07;color:#f2c14e}
+.pair-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 6px}
+.pair-cell{text-align:center;font-size:11px;color:var(--muted);font-weight:800}
+.pair-cell i{display:block;height:34px;line-height:34px;border-radius:10px;background:var(--surface2);font-style:normal;font-size:15px;margin-top:3px}
+.pair-cell.both i{background:linear-gradient(135deg,#ff7a59,#f2502f);color:#fff}
+.pair-cell.one i{background:#fef3c7;color:#92400e}
+html[data-theme="dark"] .pair-cell.one i{background:#3a2c07;color:#f2c14e}
+.pair-cell.before{opacity:.4}
+.cd-rate{font-size:34px;font-weight:900}
+.cd-bar{height:12px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:8px 0}
+.cd-bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#ff7a59);border-radius:99px;transition:width .4s}
+.cd-chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.cd-chips button{padding:8px 13px;font-weight:900}
+.cd-chips button.on{background:var(--navy);color:#f2f6fb}
+html[data-theme="dark"] .cd-chips button.on{background:#eef3fb;color:#17233f}
+.daily-review{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;text-align:left}
+@media(max-width:640px){.daily-review{grid-template-columns:1fr}}
+.daily-review .wrong-item{margin:0}
+.daily-recent{margin-top:14px;font-size:14px}
+.daily-recent .rank-row{animation:none}
+.link-btn{background:none;border:none;box-shadow:none;color:var(--muted);text-decoration:underline;padding:4px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -655,7 +688,7 @@ html[data-theme="dark"] .scope-tabs button.on{background:#eef3fb;color:#17233f}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.5";
+const APP_VERSION="v1.6";
 /* 白基調/黒基調 切替 */
 function applyTheme(t){
  document.documentElement.dataset.theme=t;
@@ -712,15 +745,15 @@ const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const NAV=[["home","ホーム"],["cards","カード"],["book","単語帳"],["test","テスト"],["ranking","ランキング"]];
 function nav(){ const html=NAV.map(([v,l])=>`<button class="${view===v||(view==="session"&&v==="home")||(view==="thorough"&&v==="test")?"on":""}" onclick="go('${v}')">${icon(v)}<span>${l}</span></button>`).join("");
   $("#tabs").innerHTML=html; $("#bottomnav").innerHTML=html; }
-function go(v){view=v;session=null;render();if(v==="ranking")loadRanking();}
+function go(v){view=v;session=null;render();if(v==="ranking")loadRanking();if(v==="home")loadV16();}
 function deckControls(){ const names=Object.keys(store.profiles);
   return `<div class="deck-pills">
    <button class="${store.deck==="eiken2"?"on":""}" onclick="store.deck='eiken2';bookState.page=0;save();render()">🎓 英検2級</button>
    <button class="${store.deck==="school"?"on":""}" onclick="store.deck='school';bookState.page=0;save();render()">🏫 学校 DataBase 1700</button></div>
    <div class="person-row">
-   <select onchange="store.current=this.value;profile();save();render()">${names.map(n=>`<option ${n===store.current?"selected":""}>${esc(n)}</option>`).join("")}</select>
+   <select onchange="store.current=this.value;profile();save();resetV16();render();loadV16()">${names.map(n=>`<option ${n===store.current?"selected":""}>${esc(n)}</option>`).join("")}</select>
    <button class="ghost" onclick="addPerson()">＋ 使う人</button></div>`; }
-function addPerson(){ const n=prompt("名前を入れてね"); if(n&&n.trim()){store.current=n.trim();profile();save();render();} }
+function addPerson(){ const n=prompt("名前を入れてね"); if(n&&n.trim()){store.current=n.trim();profile();save();resetV16();render();loadV16();} }
 let installPrompt=null; addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;if(DATA)render();});
 function levelBars(){ return Object.entries(DECKS[store.deck].levels).map(([lv,name])=>{
   const ws=words().filter(w=>w.level===+lv), done=ws.filter(w=>prog(w)).length;
@@ -732,7 +765,7 @@ function weakList(){ const ws=words().filter(w=>{const p=prog(w);return p&&p.wro
 function home(){ const s=stats(),p=profile();
   const days=Math.ceil((new Date(p.examDate)-now())/864e5);
   const headline=s.due?`復習のタイミングが ${s.due}件あるよ`:(s.learned?"今日の復習は終わってるよ":"まずは3分から始めよう");
-  return deckControls()+motivationHtml()+`
+  return deckControls()+motivationHtml()+v16Html()+`
   ${installPrompt?`<div class="install-bar"><span class="grow">ホーム画面に追加するとアプリみたいに開けるよ</span><button class="primary" onclick="installPrompt.prompt()">追加する</button></div>`:""}
   <div class="home-grid">
    <div>
@@ -1058,7 +1091,7 @@ function dayStats(key){const g=game();if(!g.days[key])g.days[key]={answered:0,co
   return g.days[key];}
 function activityDays(){const set=new Set();
   for(const v of Object.values(profile().progress))if(v.last)set.add(dayKey(v.last));
-  for(const [k,v] of Object.entries(game().days))if(v.answered>0||v.course>0||v.test>0)set.add(k);
+  for(const [k,v] of Object.entries(game().days))if(v.answered>0||v.course>0||v.test>0||v.daily>0)set.add(k);
   return set;}
 function streakInfo(){const days=activityDays(),today=dayKey();
   let cur=days.has(today)?today:shiftDay(today,-1),streak=0,freezeUsed=false;
@@ -1140,7 +1173,7 @@ function gameRecord(ok,isNew,wasDue){const d=dayStats(dayKey()),g=game();
   if(type==="spell"||type==="cloze"){d.spell++;if(ok)g.spellCorrect++;}
   if(type==="listen"){d.listen++;if(ok)g.listenCorrect++;}
   if(type==="meaning")d.meaning++;
-  save();checkRewards();}
+  save();checkRewards();try{reportPairDaySoon();}catch(e){}}
 function gameEvent(kind){const d=dayStats(dayKey()),g=game();
   if(kind==="course")d.course++;
   if(kind==="test"){d.test++;g.tests++;}
@@ -1391,6 +1424,326 @@ function downloadStory(blob){
     a.download="lexa-story.png";document.body.appendChild(a);a.click();a.remove();
     if(status)status.textContent="画像を保存したよ。ストーリーに載せてね！";}}});
 }
+
+
+/* ===== v1.6 ペア連続記録 / テスト範囲カウントダウン / 今日の1対1対戦 =====
+   pair・daily は Netlify Functions + Blobs (pair.mjs / daily.mjs)。
+   identity はランキングと同じプロフィールごとの安定id。カウントダウンは端末保存。 */
+let pairState={status:"idle",data:null,error:"",busy:false,confirmLeave:false,forId:""};
+let dailyState={status:"idle",data:null,error:"",busy:false,forId:""};
+let dailyQuiz=null,countdownEditing=false,countdownDraft=null;
+let pairTimer=null,dailyTimer=null,pairReportTimer=null;
+function resetV16(){pairState={status:"idle",data:null,error:"",busy:false,confirmLeave:false,forId:""};
+  dailyState={status:"idle",data:null,error:"",busy:false,forId:""};
+  dailyQuiz=null;countdownEditing=false;countdownDraft=null;
+  clearTimeout(pairTimer);clearTimeout(dailyTimer);}
+function v16Name(){return battleName();}
+async function v16Fetch(fn,method,body,query){
+  const r=await fetch("/.netlify/functions/"+fn+(query||""),{method,
+    headers:body?{"content-type":"application/json"}:undefined,
+    body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||("通信エラー "+r.status));
+  return d;}
+function loadV16(){if(!DATA)return;loadPair();loadDaily();}
+function schedulePairPoll(){clearTimeout(pairTimer);
+  const d=pairState.data;
+  if(d&&(d.state==="inviting"||(d.state==="paired"&&!d.todayPartner)))
+    pairTimer=setTimeout(()=>{if(view==="home")loadPair();},30000);}
+function scheduleDailyPoll(){clearTimeout(dailyTimer);
+  const d=dailyState.data;
+  if(d&&(d.state==="waiting-opponent"||d.state==="waiting-match"))
+    dailyTimer=setTimeout(()=>{if(view==="home")loadDaily();},20000);}
+async function loadPair(){
+  const id=rankingId();
+  if(pairState.forId!==id){pairState={...pairState,status:"loading",data:null,error:"",forId:id};}
+  try{pairState.data=await v16Fetch("pair","GET",null,"?id="+encodeURIComponent(id));
+    if(pairState.data.state!=="none"){
+      const body={action:"report",id,days:[...activityDays()].sort()};
+      if(v16Name())body.name=v16Name();
+      pairState.data=await v16Fetch("pair","PUT",body);}
+    pairState.status="ok";pairState.error="";
+  }catch(e){pairState.status="error";
+    pairState.error="ペア連続記録を読み込めなかったよ。ネット接続を確認してみて。";}
+  schedulePairPoll();
+  if(view==="home")render();}
+function reportPairDaySoon(){clearTimeout(pairReportTimer);
+  pairReportTimer=setTimeout(()=>{loadPair();},800);}
+async function pairAction(fn){
+  if(pairState.busy)return;pairState.busy=true;pairState.error="";render();
+  try{await fn();}catch(e){pairState.error=e.message;}
+  pairState.busy=false;pairState.confirmLeave=false;schedulePairPoll();
+  if(view==="home")render();}
+function createPairInvite(){const name=(($("#pairName")||{}).value||"").trim();
+  if(!name){alert("ニックネームを入れてね");return;}
+  profile().rankingName=name;save();
+  pairAction(async()=>{pairState.data=await v16Fetch("pair","POST",
+    {id:rankingId(),name,days:[...activityDays()].sort()});pairState.status="ok";});}
+function joinPair(){const name=(($("#pairName")||{}).value||"").trim();
+  const code=(($("#pairCode")||{}).value||"").trim().toUpperCase();
+  if(!name){alert("ニックネームを入れてね");return;}
+  if(code.length!==6){alert("ペアコードは6文字だよ");return;}
+  profile().rankingName=name;save();
+  pairAction(async()=>{pairState.data=await v16Fetch("pair","PUT",
+    {action:"join",code,id:rankingId(),name,days:[...activityDays()].sort()});
+    pairState.status="ok";
+    showToast("🤝","ペア成立！","2人とも学習した日だけ記録が伸びるよ");});}
+function cancelPairInvite(){pairAction(async()=>{
+  pairState.data=await v16Fetch("pair","PUT",{action:"cancel",id:rankingId()});});}
+function leavePair(){pairAction(async()=>{
+  pairState.data=await v16Fetch("pair","PUT",{action:"leave",id:rankingId()});});}
+function pairCardHtml(){const d=pairState.data;
+  const head=`<div class="v16-head"><h3>🤝 ペア連続記録</h3>
+    ${d&&d.state==="paired"?`<span class="v16-pill">🔥 ${d.streakDays}日連続</span>`:""}</div>`;
+  let body="";
+  if(pairState.status==="idle"||pairState.status==="loading")
+    body=`<div class="skeleton rank-skel" style="margin-top:12px"></div>`;
+  else if(pairState.status==="error"&&!d)
+    body=`<p class="muted">${esc(pairState.error)}</p>
+      <button class="ghost" onclick="loadPair()">もう一度読み込む</button>`;
+  else if(d.state==="none")
+    body=`<p class="muted" style="margin:10px 0 12px">友だちと2人で連続記録。2人とも学習した日だけ記録が伸びるから、サボりにくくなるよ。</p>
+     <div class="row"><input id="pairName" type="text" maxlength="20" placeholder="ニックネーム"
+       value="${esc(v16Name())}" style="flex:1;min-width:140px"></div>
+     <div class="row" style="margin-top:10px">
+       <button class="primary" style="padding:12px 20px" ${pairState.busy?"disabled":""}
+         onclick="createPairInvite()">ペアコードを発行して友だちを誘う</button></div>
+     <div class="row" style="margin-top:12px">
+       <input id="pairCode" type="text" maxlength="6" placeholder="ペアコード（6文字）"
+         style="flex:1;min-width:140px;text-transform:uppercase;letter-spacing:.18em">
+       <button class="ghost" style="padding:12px 20px" ${pairState.busy?"disabled":""}
+         onclick="joinPair()">ペアに参加</button></div>`;
+  else if(d.state==="inviting")
+    body=`<p class="muted" style="margin:10px 0 0">このコードを友だちに渡して、相手のLEXAで入力してもらってね。</p>
+     <div class="pair-code">${esc(d.inviteCode||"")}</div>
+     <div class="row">
+       <button class="primary" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(d.inviteCode||"")}');alert('コードをコピーしたよ')">ペアコードをコピー</button>
+       <button class="ghost" ${pairState.busy?"disabled":""} onclick="cancelPairInvite()">招待を取り消す</button></div>
+     <p class="muted" style="margin:12px 0 0">相手待ち…（自動で確認してるよ）</p>`;
+  else{
+    const since=d.since?(()=>{const x=d.since.split("-");return (+x[1])+"/"+(+x[2]);})():"";
+    const msg=d.todayMe&&d.todayPartner
+      ?`今日も2人とも学習済み！ペア連続${d.streakDays}日だよ🎉`
+      :d.todayMe?"自分は学習済み。相手待ちだよ。忙しい日もあるから、気長に待とう。"
+      :d.todayPartner?"相手はもう学習済み！少しやるだけで、今日も記録がつながるよ。"
+      :"今日はまだ2人とも。少しでもやると記録がつながるよ。";
+    const cells=(d.week||[]).map(c=>{
+      const cls=!c.counted?"before":c.me&&c.partner?"both":(c.me||c.partner)?"one":"";
+      const mark=c.me&&c.partner?"🔥":c.me?"✓":c.partner?"♡":"・";
+      return `<div class="pair-cell ${cls}">${esc(c.weekday)}<i>${mark}</i></div>`;}).join("");
+    body=`<p style="margin:10px 0 0;font-weight:800">${esc(d.myName||"自分")} × ${esc(d.partnerName||"相手")}さん
+       <span class="muted" style="font-weight:700">${since?since+"から・":""}2人とも学習した日 ${d.totalBothDays}日</span></p>
+     <p style="margin:8px 0 0">${msg}${d.freezeUsed?"<br>🧊フリーズで1日守ってるよ。":""}</p>
+     <div class="pair-week">${cells}</div>
+     <div class="muted" style="font-size:12px">今週（月〜日）🔥2人とも ／ ✓自分だけ ／ ♡相手だけ</div>
+     ${pairState.confirmLeave
+       ?`<div class="range-summary" style="margin-top:12px">連続記録はリセットされて相手の表示も消えるよ。本当に解消する？
+          <div class="row" style="margin-top:10px">
+           <button class="primary" ${pairState.busy?"disabled":""} onclick="leavePair()">解消する</button>
+           <button class="ghost" onclick="pairState.confirmLeave=false;render()">やめておく</button></div></div>`
+       :`<button class="link-btn" style="margin-top:10px"
+           onclick="pairState.confirmLeave=true;render()">ペアを解消する</button>`}`;}
+  return `<div class="v16-card">${head}${body}
+    ${pairState.error&&d?`<p style="color:var(--coral);font-weight:800">${esc(pairState.error)}</p>`:""}</div>`;}
+
+function countdownCfg(){const c=profile().countdown;
+  return c&&DECKS[c.deck]?c:{date:"",deck:"school",from:5,to:6,configured:false};}
+function countdownInfo(){const cfg=countdownCfg();
+  const ws=DATA[cfg.deck].filter(w=>w.level>=cfg.from&&w.level<=cfg.to);
+  let learned=0,conquered=0;
+  for(const w of ws){const pr=prog(w,cfg.deck);
+    if(pr){learned++;if((pr.box||0)>=2)conquered++;}}
+  const total=ws.length,remaining=total-conquered;
+  const rate=total?Math.round(conquered/total*100):0;
+  let daysLeft=null,perDay=null;
+  if(cfg.configured&&cfg.date){
+    daysLeft=Math.round((Date.parse(cfg.date)-Date.parse(dayKey()))/864e5);
+    perDay=remaining===0?0:daysLeft>0?Math.ceil(remaining/daysLeft)
+      :daysLeft===0?remaining:null;}
+  return {cfg,total,learned,conquered,remaining,rate,daysLeft,perDay};}
+function countdownLabel(cfg){const lv=DECKS[cfg.deck].levels;
+  return DECKS[cfg.deck].name+" "+(cfg.from===cfg.to?lv[cfg.from]:lv[cfg.from]+"〜"+lv[cfg.to]);}
+function openCountdownEdit(){const cfg=countdownCfg();
+  countdownDraft={date:cfg.date||"",deck:cfg.deck,from:cfg.from,to:cfg.to};
+  countdownEditing=true;render();}
+function setCountdownDraft(patch){Object.assign(countdownDraft,patch);
+  const maxLv=Math.max(...Object.keys(DECKS[countdownDraft.deck].levels).map(Number));
+  countdownDraft.from=Math.max(1,Math.min(countdownDraft.from,maxLv));
+  countdownDraft.to=Math.max(countdownDraft.from,Math.min(countdownDraft.to,maxLv));
+  render();}
+function saveCountdown(){const date=(($("#cdDate")||{}).value||countdownDraft.date||"").trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert("テスト日を選んでね");return;}
+  profile().countdown={date,deck:countdownDraft.deck,
+    from:countdownDraft.from,to:countdownDraft.to,configured:true};
+  save();countdownEditing=false;countdownDraft=null;render();}
+function clearCountdown(){delete profile().countdown;save();
+  countdownEditing=false;countdownDraft=null;render();}
+function startCountdownThorough(){const cfg=countdownCfg();
+  thoroughSel={deck:cfg.deck,from:cfg.from,to:cfg.to,fromNo:"",toNo:"",
+    dir:(thoroughDefault().dir||"en")};
+  store.thoroughSel=thoroughSel;save();go("thorough");}
+function countdownCardHtml(){const info=countdownInfo(),cfg=info.cfg;
+  const pill=cfg.configured&&info.daysLeft!==null&&info.daysLeft>=0
+    ?`<span class="v16-pill amber">${info.daysLeft===0?"今日がテスト！":"あと"+info.daysLeft+"日"}</span>`:"";
+  const head=`<div class="v16-head"><h3>📅 テスト範囲カウントダウン</h3>${pill}</div>`;
+  let body="";
+  if(countdownEditing&&countdownDraft){
+    const dr=countdownDraft,lv=DECKS[dr.deck].levels;
+    const chips=(which,cur)=>Object.entries(lv).map(([k,v])=>
+      `<button class="${+k===cur?"on":""}" onclick="setCountdownDraft({${which}:${k}})">${v}</button>`).join("");
+    body=`<div style="margin-top:12px">
+      <label style="font-weight:900;color:var(--muted);font-size:13px">テスト日</label>
+      <div class="row" style="margin:6px 0 12px">
+        <input id="cdDate" type="date" value="${esc(dr.date)}"
+          onchange="countdownDraft.date=this.value" style="flex:1;min-width:170px"></div>
+      <label style="font-weight:900;color:var(--muted);font-size:13px">デッキ</label>
+      <div class="cd-chips">
+        <button class="${dr.deck==="school"?"on":""}"
+          onclick="setCountdownDraft({deck:'school',from:5,to:6})">🏫 学校 DataBase 1700</button>
+        <button class="${dr.deck==="eiken2"?"on":""}"
+          onclick="setCountdownDraft({deck:'eiken2',from:1,to:1})">🎓 英検2級</button></div>
+      <label style="font-weight:900;color:var(--muted);font-size:13px">開始</label>
+      <div class="cd-chips">${chips("from",dr.from)}</div>
+      <label style="font-weight:900;color:var(--muted);font-size:13px">終了</label>
+      <div class="cd-chips">${chips("to",dr.to)}</div>
+      <div class="row" style="margin-top:14px">
+        <button class="primary" style="padding:12px 20px" onclick="saveCountdown()">この設定で保存する</button>
+        <button class="ghost" onclick="countdownEditing=false;countdownDraft=null;render()">キャンセル</button>
+        ${cfg.configured?`<button class="ghost" onclick="clearCountdown()">カウントダウンを消す</button>`:""}
+      </div></div>`;
+  }else if(!cfg.configured){
+    body=`<p class="muted" style="margin:10px 0 12px">テスト日と範囲を決めると、「あと◯日・制覇率◯%・1日◯件ペース」がいつでも見えるよ。既定の範囲は学校 DataBase Level 5〜6（${info.total}件・制覇率${info.rate}%）。</p>
+     <button class="primary" style="padding:12px 20px" onclick="openCountdownEdit()">テスト日と範囲を設定する</button>`;
+  }else{
+    const x=cfg.date.split("-"),dow=["日","月","火","水","木","金","土"]
+      [new Date(cfg.date+"T00:00:00Z").getUTCDay()];
+    const when=info.daysLeft>0?`あと${info.daysLeft}日`
+      :info.daysLeft===0?"今日！":`${-info.daysLeft}日過ぎたよ`;
+    const note=info.remaining===0?"範囲制覇！あとは復習で固めよう🏆"
+      :info.daysLeft<0?"次のテストに合わせて日付を更新してね"
+      :info.daysLeft===0?`残り${info.remaining}件。今日は苦手だけ確認しよう。`
+      :`残り${info.remaining}件。1日${info.perDay}件ペースでテストまでに制覇できる計算だよ。`;
+    body=`<p style="margin:10px 0 0;font-weight:800">${+x[1]}月${+x[2]}日（${dow}）のテストまで${when}
+       <span class="muted" style="font-weight:700">範囲：${esc(countdownLabel(cfg))}</span></p>
+     <div class="cd-rate">範囲制覇率 ${info.rate}%</div>
+     <div class="muted" style="font-size:13px">制覇 ${info.conquered}/${info.total}件・学習済み ${info.learned}件</div>
+     <div class="cd-bar"><i style="width:${info.rate}%"></i></div>
+     <p style="margin:8px 0 0;font-weight:800">${note}</p>
+     <p class="muted" style="font-size:12px;margin:6px 0 0">制覇＝2回連続で正解した単語・表現として数えてるよ。</p>
+     <div class="row" style="margin-top:14px">
+       <button class="primary" style="padding:12px 20px" onclick="startCountdownThorough()">🎯 徹底モードでやる</button>
+       <button class="ghost" onclick="openCountdownEdit()">設定を変更</button></div>`;}
+  return `<div class="v16-card">${head}${body}</div>`;}
+
+async function loadDaily(){
+  const id=rankingId();
+  if(dailyState.forId!==id){dailyState={...dailyState,status:"loading",data:null,error:"",forId:id};}
+  try{dailyState.data=await v16Fetch("daily","GET",null,"?id="+encodeURIComponent(id));
+    dailyState.status="ok";dailyState.error="";
+  }catch(e){dailyState.status="error";
+    dailyState.error="今日の1対1対戦を読み込めなかったよ。ネット接続を確認してみて。";}
+  scheduleDailyPoll();
+  if(view==="home")render();}
+async function startDaily(){const name=(($("#dailyName")||{}).value||v16Name()||"").trim();
+  if(!name){alert("ニックネームを入れてね");return;}
+  profile().rankingName=name;save();
+  dailyState.busy=true;dailyState.error="";render();
+  try{dailyState.data=await v16Fetch("daily","POST",{id:rankingId(),name});
+    dailyState.status="ok";
+  }catch(e){dailyState.error=e.message;}
+  dailyState.busy=false;scheduleDailyPoll();if(view==="home")render();}
+function beginDailyQuiz(){dailyQuiz={i:0,answers:[]};render();
+  const el=$("#dailyAnswer");if(el)el.focus();}
+async function answerDaily(){
+  const el=$("#dailyAnswer");
+  dailyQuiz.answers.push(el?el.value.trim():"");
+  dailyQuiz.i++;
+  if(dailyQuiz.i<10){render();const n=$("#dailyAnswer");if(n)n.focus();return;}
+  const answers=dailyQuiz.answers;
+  dailyState.busy=true;dailyState.error="";render();
+  try{dailyState.data=await v16Fetch("daily","PUT",{id:rankingId(),answers});
+    dailyState.status="ok";dailyQuiz=null;
+    const d=dayStats(dayKey());
+    if(!d.daily){d.daily=1;save();checkRewards();}
+    reportPairDaySoon();
+  }catch(e){dailyState.error="結果を送れなかったよ（"+e.message+"）";
+    dailyQuiz={i:9,answers:answers.slice(0,9)};}
+  dailyState.busy=false;scheduleDailyPoll();if(view==="home")render();}
+function dailyWord(id){return DATA.eiken2.find(w=>w.id===id);}
+function dailyCardHtml(){const d=dailyState.data;
+  const rec=d?d.record:{wins:0,losses:0,draws:0};
+  const head=`<div class="v16-head"><h3>⚔️ 今日の1対1対戦
+     <span class="muted" style="font-size:12px">毎日自動マッチ・同じ10問</span></h3>
+    <span class="v16-pill">戦績 ${rec.wins}勝${rec.losses}敗${rec.draws}分</span></div>`;
+  let body="";
+  if(dailyState.status==="idle"||dailyState.status==="loading")
+    body=`<div class="skeleton rank-skel" style="margin-top:12px"></div>`;
+  else if(dailyState.status==="error"&&!d)
+    body=`<p class="muted">${esc(dailyState.error)}</p>
+      <button class="ghost" onclick="loadDaily()">もう一度読み込む</button>`;
+  else if(d.state==="not-started")
+    body=`<p class="muted" style="margin:10px 0 12px">今日対戦をはじめた人同士が自動でマッチするよ。相手がいなければ、先に解いて待てる。結果はここで確認できる。</p>
+     <div class="row"><input id="dailyName" type="text" maxlength="20" placeholder="ニックネーム"
+       value="${esc(v16Name())}" style="flex:1;min-width:140px">
+       <button class="primary" style="padding:12px 20px" ${dailyState.busy?"disabled":""}
+         onclick="startDaily()">${dailyState.busy?"マッチング中…":"⚔️ 今日の対戦をはじめる"}</button></div>`;
+  else if(d.state==="playing"&&dailyQuiz){
+    const w=dailyWord(d.wordIds[dailyQuiz.i]);
+    body=`<p class="muted" style="margin:10px 0 0">${d.opponentName
+        ?(d.opponentScore!==null&&d.opponentScore!==undefined
+          ?`相手は${esc(d.opponentName)}さん（${d.opponentScore}点）。超えられる？`
+          :`相手は${esc(d.opponentName)}さん。先に解き終わろう！`)
+        :"相手はまだ来てない。先に解いて待とう！"}</p>
+     <div class="progress-row" style="margin-top:10px"><b>${dailyQuiz.i+1} / 10問</b>
+       <div class="progress"><i style="width:${dailyQuiz.i*10}%"></i></div></div>
+     <div style="text-align:center;padding:8px 0 2px">
+       <div class="phon">${esc(w?((w.pos||"")+"・"):"")}この意味の英単語は？</div>
+       <div class="big-ja">${esc(w?w.meaning:"")}</div></div>
+     <div class="row" style="margin-top:12px">
+       <input id="dailyAnswer" class="spell-input" type="text" autocomplete="off"
+         autocapitalize="off" autocorrect="off" placeholder="英単語を入力"
+         onkeydown="if(event.key==='Enter')answerDaily()">
+       <button class="primary" style="padding:14px 22px" ${dailyState.busy?"disabled":""}
+         onclick="answerDaily()">${dailyQuiz.i===9?"答えて結果を見る":"答えて次へ"}</button></div>`;
+  }
+  else if(d.state==="playing")
+    body=`<p style="margin:10px 0 12px;font-weight:800">${d.opponentName
+        ?`相手は${esc(d.opponentName)}さん${d.opponentScore!==null&&d.opponentScore!==undefined?`（${d.opponentScore}点）`:""}。同じ10問で勝負！`
+        :"相手はまだ来てない。先に解いて待とう！"}</p>
+     <button class="primary" style="padding:12px 24px" onclick="beginDailyQuiz()">⚔️ 10問を解く</button>`;
+  else{
+    const waiting=d.state!=="done";
+    const title=waiting?`${d.myScore}/10点！`
+      :d.outcome==="win"?`🎉 勝ち！ ${d.myScore} 対 ${d.opponentScore}`
+      :d.outcome==="draw"?`🤝 引き分け！ ${d.myScore} 対 ${d.opponentScore}`
+      :`惜しい！ ${d.myScore} 対 ${d.opponentScore}`;
+    const sub=d.state==="waiting-match"?"相手待ちだよ。誰かが今日の対戦をはじめるとマッチする（自動で確認してるよ）。"
+      :d.state==="waiting-opponent"?`${esc(d.opponentName||"相手")}さんが解き終わるのを待ってるよ（自動で確認してるよ）。`
+      :`${esc(d.opponentName||"相手")}さんとの今日の対戦結果だよ。また明日！`;
+    const review=(d.review||[]).map(r=>{const w=dailyWord(r.wordId);
+      return `<div class="wrong-item"><span>${r.correct?"⭕":"❌"}</span>
+        <b>${esc(r.word||(w?w.word:""))}</b><span>${esc(w?w.meaning:"")}</span>
+        <span class="muted">あなた: ${esc(r.answer||"（空欄）")}</span></div>`;}).join("");
+    body=`<div style="text-align:center;margin-top:12px;position:relative">
+       ${d.outcome==="win"?confettiHtml(22):""}
+       <div style="font-size:26px;font-weight:900">${title}</div>
+       <p class="muted" style="margin:8px 0 0">${sub}</p>
+       ${waiting?`<button class="ghost" style="margin-top:10px" onclick="loadDaily()">今すぐ確認する</button>`:""}
+      </div>
+      ${review?`<div class="daily-review">${review}</div>`:""}`;}
+  const recent=d&&d.recent&&d.recent.length
+    ?`<div class="daily-recent"><h3 style="font-size:14px;margin:0 0 8px">最近の対戦</h3>
+       ${d.recent.map(r=>{const x=r.date.split("-");
+         const res=r.outcome==="win"?"勝ち":r.outcome==="lose"?"負け"
+           :r.outcome==="draw"?"引き分け":"決着なし";
+         return `<div class="rank-row"><div class="rank-no">${+x[1]}/${+x[2]}</div>
+          <div><div class="rank-name">${r.opponentName?esc(r.opponentName)+"さん":"相手なし"}</div></div>
+          <div class="rank-score">${r.myScore??"—"} 対 ${r.opponentScore??"—"}
+            <small>${res}</small></div></div>`;}).join("")}</div>`:"";
+  return `<div class="v16-card wide">${head}${body}
+    ${dailyState.error&&d?`<p style="color:var(--coral);font-weight:800">${esc(dailyState.error)}</p>`:""}
+    ${recent}</div>`;}
+function v16Html(){return `<div class="v16-grid">${pairCardHtml()}${countdownCardHtml()}</div>${dailyCardHtml()}`;}
 
 /* ranking (Netlify Functions + Blobs)。スコア式はサーバー側と一致させる */
 let rankState={status:"idle",entries:[],total:0,myRank:null,error:"",submitting:false,submitted:false,scope:"total"};
@@ -1857,7 +2210,7 @@ addEventListener("resize",()=>{ const n=window.matchMedia("(max-width:640px)").m
   if(n!==lastNarrow){ lastNarrow=n;
     if(bookState.sheet){ bookState.sheetX=n?34:16; bookState.sheetY=n?0:3; }
     if(DATA&&view==="book")render(); } });
-fetch("./data.json").then(r=>r.json()).then(d=>{DATA=d;render();})
+fetch("./data.json").then(r=>r.json()).then(d=>{DATA=d;render();loadV16();})
  .catch(()=>{$("#app").innerHTML="<div class='card'>データの読み込みに失敗したよ。ネット接続を確認して再読み込みしてね。</div>";});
 if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>

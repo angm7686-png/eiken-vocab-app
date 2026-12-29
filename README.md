@@ -121,3 +121,20 @@ Muse版の「ペンで書いたら自動でスペル判定」はサーバー側�
 - デザイン3種（ネイビー/サンセット/ミント）、ひとことプリセット＋自由編集、名前表示切替
 - `navigator.share`（ファイル共有対応時）でOS共有シート、非対応時はPNGダウンロード保存
 - アップロード時は `index.html`、`sw.js`、`README.md` を上げること
+
+## v1.6 ペア連続記録・カウントダウン・今日の1対1
+
+- ペア連続記録（`netlify/functions/pair.mjs`、Blobsストア `lexa-pair`）:
+  6文字コードで友だちとペアを組み、2人とも学習した日だけ連続が伸びる
+  （フリーズ1日、朝に途切れて見えない計算、今週の両者状態表示）。
+  学習日はクライアントから日次で報告（idはランキングidと共通）。
+  GET ?id= / POST {id,name,days}（招待発行）/
+  PUT {action:"join"|"report"|"cancel"|"leave",...}。
+- テスト範囲カウントダウン: テスト日＋デッキ×レベル範囲（既定 学校Level5〜6）を
+  端末保存し、あと何日・範囲制覇率（box>=2）・1日ペースを表示。徹底モード入口つき。
+- 今日の1対1対戦（`netlify/functions/daily.mjs`、Blobsストア `lexa-daily`）:
+  その日始めた人同士を自動マッチ、英検2級 頻出・標準の同じ10問をサーバー採点。
+  相手不在なら先に解いて待機、勝敗・戦績・最近5件を表示。送信は学習日として数える
+  （進捗・SRSには記録しない）。
+- アップロード時は `index.html`、`sw.js`、`README.md`、
+  `netlify/functions/pair.mjs`、`netlify/functions/daily.mjs` を上げること
