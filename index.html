@@ -312,6 +312,39 @@ nav.bottom svg{width:21px;height:21px}
  .skeleton{background:linear-gradient(100deg,#1d2c4a,#24365c,#1d2c4a)}
  .book{background:#fff;color:#1c2434}
 }
+
+/* ===== v1.2: 徹底モード / スマホ単語帳 / 同期 ===== */
+.thorough-hero{background:linear-gradient(135deg,#3b1d5e,#17233f 60%,#7a1f12 135%);color:#fff;border-radius:28px;padding:26px 28px;box-shadow:var(--shadow-pop)}
+.thorough-hero .kicker{color:#d8c8f5;font-size:13px;font-weight:700;letter-spacing:.04em}
+.thorough-hero h2{margin:8px 0 4px;font-size:28px}
+.range-summary{background:var(--tealbg);border-radius:16px;padding:14px 18px;font-weight:800;margin:14px 0}
+.range-summary .muted{font-weight:700;font-size:13px}
+.thorough-banner{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#f3eafd;color:#3b1d5e;border-radius:16px;padding:10px 16px;margin-top:14px;font-weight:900}
+@media(prefers-color-scheme:dark){.thorough-banner{background:#2a1d47;color:#e3d7ff}.range-summary{background:var(--tealbg)}}
+.conquer-hero{background:linear-gradient(135deg,#b7791f,#e8502f);color:#fff;border-radius:28px;padding:34px;text-align:center;box-shadow:var(--shadow-pop)}
+.conquer-hero .big-trophy{font-size:64px;line-height:1.1}
+.sync-code{font-family:"Avenir Next",monospace;font-size:30px;font-weight:900;letter-spacing:.18em;color:var(--navy);background:var(--surface2);border-radius:14px;padding:10px 16px;display:inline-block}
+@media(prefers-color-scheme:dark){.sync-code{color:#eef3fb}}
+.sync-msg{margin:10px 0 0;font-weight:800}
+.sync-msg.ok{color:var(--blue)}.sync-msg.ng{color:var(--coral)}
+/* スマホ単語帳: 1ページ6語・読みやすい文字 (紙面は真っ白維持) */
+@media(max-width:640px){
+ .book{padding:0 0 30px}
+ .book-head{padding:10px 14px;font-size:13px}
+ .wrow{grid-template-columns:40% 60%;min-height:0}
+ .wrow>div{padding:10px 12px;border-right:0}
+ .wrow>div:nth-child(1){border-right:1px solid #e8ebf1}
+ .wrow>div:nth-child(3),.wrow>div:nth-child(4){grid-column:1/-1;padding:2px 14px 8px}
+ .wrow>div:nth-child(3){padding-top:6px}
+ .wrow .w{font-size:21px}
+ .phon2{font-size:13px}
+ .senses{font-size:15.5px;line-height:1.55}
+ .deriv{font-size:13px}
+ .book-ex{font-size:15px;line-height:1.55}
+ .book-ex-ja{font-size:14px}
+ #sheet{width:60%}
+ .book-toolbar input[type=text]{flex:1;min-width:110px}
+}
 </style>
 </head>
 <body>
@@ -323,7 +356,7 @@ nav.bottom svg{width:21px;height:21px}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.0";
+const APP_VERSION="v1.2";
 "use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DECKS={eiken2:{name:"英検2級",levels:{1:"頻出",2:"標準",3:"発展",4:"熟語"}},school:{name:"学校 DataBase 1700",levels:{1:"Level 1",2:"Level 2",3:"Level 3",4:"Level 4",5:"Level 5",6:"Level 6"}}};
@@ -334,10 +367,10 @@ function profile(){ if(!store.profiles[store.current]) store.profiles[store.curr
 function save(){ localStorage.setItem("vocabPWA.v1",JSON.stringify(store)); }
 profile(); save();
 const words=()=>DATA[store.deck];
-const key=w=>store.deck+":"+w.id;
-const prog=w=>profile().progress[key(w)]||null;
+const key=(w,deck)=>((deck||store.deck)+":"+w.id);
+const prog=(w,deck)=>profile().progress[key(w,deck)]||null;
 const now=()=>Date.now();
-function record(w,ok){ const p=profile(),k=key(w),cur=p.progress[k]||{box:0,correct:0,wrong:0,due:0,last:0};
+function record(w,ok,deck){ const p=profile(),k=key(w,deck),cur=p.progress[k]||{box:0,correct:0,wrong:0,due:0,last:0};
   const intervals=[0,1,3,7,14,30];
   if(ok){cur.correct++;cur.box=Math.min(5,cur.box+1);cur.due=now()+intervals[cur.box]*864e5;}
   else{cur.wrong++;cur.box=0;cur.due=now()+10*60e3;}
@@ -363,7 +396,7 @@ test:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>
 ranking:'<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/>'};
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 const NAV=[["home","ホーム"],["cards","カード"],["book","単語帳"],["test","テスト"],["ranking","ランキング"]];
-function nav(){ const html=NAV.map(([v,l])=>`<button class="${view===v||(view==="session"&&v==="home")?"on":""}" onclick="go('${v}')">${icon(v)}<span>${l}</span></button>`).join("");
+function nav(){ const html=NAV.map(([v,l])=>`<button class="${view===v||(view==="session"&&v==="home")||(view==="thorough"&&v==="test")?"on":""}" onclick="go('${v}')">${icon(v)}<span>${l}</span></button>`).join("");
   $("#tabs").innerHTML=html; $("#bottomnav").innerHTML=html; }
 function go(v){view=v;session=null;render();if(v==="ranking")loadRanking();}
 function deckControls(){ const names=Object.keys(store.profiles);
@@ -406,6 +439,7 @@ function home(){ const s=stats(),p=profile();
       <button class="sub review" ${s.due?"":"disabled"} onclick="startCourse(20,'review')">復習だけ</button>
       <button class="sub alt" onclick="go('cards')">単語カード</button>
       <button class="sub alt" onclick="go('test')">単語テスト</button>
+      <button class="sub alt" style="grid-column:1/-1" onclick="go('thorough')">🎯 テスト範囲徹底モード</button>
      </div>
     </div>
     <div class="panel"><h3>レベル別の進み具合</h3>${levelBars()}</div>
@@ -420,11 +454,12 @@ function home(){ const s=stats(),p=profile();
     <div class="panel"><h3>苦手な単語</h3>${weakList()}</div>
     <div class="panel"><h3>使う人・進捗</h3>
      <p class="muted" style="margin:0">${esc(store.current)}さんの進捗として、この端末に保存されるよ。先にホーム画面に追加してから始めると、進捗が分かれない。</p></div>
+    <div class="panel"><h3>🔄 デバイス間同期</h3>${syncPanel()}</div>
    </div>
   </div>`; }
 function startCourse(n,mode){ const q=pickQueue(n,mode); if(!q.length){alert("今は出せる問題がないよ");return;}
   session={queue:q,i:0,results:[],types:["meaning","spell","cloze","listen"],test:false,streak:0}; view="session"; render(); }
-function choicesFor(w,field){ const pool=shuffle(words().filter(x=>x.id!==w.id&&x[field]!==w[field])).slice(0,3);
+function choicesFor(w,field){ const pool=shuffle(DATA[(session&&session.deck)||store.deck].filter(x=>x.id!==w.id&&x[field]!==w[field])).slice(0,3);
   return shuffle([w,...pool]); }
 function cloze(w){ const ex=w.example||""; const ans=w.answer||w.word;
   const re=new RegExp(ans.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i");
@@ -461,7 +496,11 @@ function sessionView(){ const w=session.queue[session.i];
         <p class="muted">書いた線はそのまま残るよ（文字変換なし）。答えと見比べて自分で判定してね。</p>`
      : `<div class="row" style="margin-top:14px"><input id="spell" class="spell-input" type="text" autocomplete="off" autocapitalize="off" placeholder="スペルを入力" onkeydown="if(event.key==='Enter')answerSpell()">
         <button class="primary" style="padding:14px 26px" onclick="answerSpell()">答え合わせ</button></div>`}`; }
-  return `<div class="session-wrap">
+  const th=session.thorough;
+  const thBanner=th?`<div class="thorough-banner"><span>🎯 徹底モード ${th.round}周目</span>
+    <span>残り ${session.queue.length-session.i}問</span>
+    <span>制覇率 ${th.total?Math.round(th.cleared.length/th.total*100):0}%（${th.cleared.length}/${th.total}）</span></div>`:"";
+  return `<div class="session-wrap">${thBanner}
    <div class="progress-row"><b>${session.i+1} / ${session.queue.length}</b>
     <div class="progress"><i style="width:${session.i/session.queue.length*100}%"></i></div>
     ${(session.streak||0)>=2?`<span class="streak-chip">🔥 ${session.streak}連続</span>`:""}
@@ -478,10 +517,10 @@ function feedbackHtml(w,ok,extra){ return `<div class="fb ${ok?"ok feedback-pop"
 function feedback(w,ok,extra){ $("#fb").innerHTML=feedbackHtml(w,ok,extra);
   $("#fb").scrollIntoView({behavior:"smooth",block:"nearest"}); }
 function answerChoice(ok,btn){ const w=session.queue[session.i]; btn.classList.add(ok?"ok":"ng");
-  document.querySelectorAll(".choice").forEach(b=>b.disabled=true); record(w,ok); session.streak=ok?(session.streak||0)+1:0;
-  session.results.push({w,ok}); feedback(w,ok); }
+  document.querySelectorAll(".choice").forEach(b=>b.disabled=true); record(w,ok,session.deck); session.streak=ok?(session.streak||0)+1:0;
+  session.results.push({w,ok}); if(ok&&session.thorough&&!session.thorough.cleared.includes(w.id))session.thorough.cleared.push(w.id); feedback(w,ok); }
 function answerSpell(){ const w=session.queue[session.i],v=$("#spell").value.trim().toLowerCase();
-  const ok=v===(w.answer||w.word).toLowerCase(); record(w,ok); session.streak=ok?(session.streak||0)+1:0; session.results.push({w,ok});
+  const ok=v===(w.answer||w.word).toLowerCase(); record(w,ok,session.deck); session.streak=ok?(session.streak||0)+1:0; session.results.push({w,ok}); if(ok&&session.thorough&&!session.thorough.cleared.includes(w.id))session.thorough.cleared.push(w.id);
   feedback(w,ok,ok?"":`<span class="muted" style="font-size:15px">あなたの答え: ${esc(v||"（空欄）")}</span>`); }
 function revealSelf(){ const w=session.queue[session.i];
   $("#selfAns").innerHTML=`<div class="fb ok" style="background:#f4f8ff;border-color:#bfd3f7">
@@ -492,9 +531,29 @@ function revealSelf(){ const w=session.queue[session.i];
    <div class="row"><button class="primary grow" style="padding:13px" onclick="answerDone(true)">⭕ 合ってた</button>
    <button class="grow" style="padding:13px" onclick="answerDone(false)">❌ 間違えた</button></div></div>`;
   $("#selfAns").scrollIntoView({behavior:"smooth",block:"nearest"}); }
-function answerDone(ok){ const w=session.queue[session.i]; record(w,ok); session.streak=ok?(session.streak||0)+1:0; session.results.push({w,ok}); nextQ(); }
+function answerDone(ok){ const w=session.queue[session.i]; record(w,ok,session.deck); session.streak=ok?(session.streak||0)+1:0; session.results.push({w,ok}); if(ok&&session.thorough&&!session.thorough.cleared.includes(w.id))session.thorough.cleared.push(w.id); nextQ(); }
 function nextQ(){ session.i++; render(); }
 function resultsView(){ const r=session.results,ok=r.filter(x=>x.ok).length,wrong=r.filter(x=>!x.ok);
+  const th=session.thorough;
+  if(th){
+    if(!wrong.length) return `<div class="session-wrap">
+     <div class="conquer-hero"><div class="big-trophy">🏆</div>
+      <h2 style="margin:6px 0">範囲制覇！</h2>
+      <div>${esc(th.label)} 全${th.total}件を${th.round}周で全問正解</div></div>
+     <div class="row" style="justify-content:center;margin-top:18px">
+      <button class="primary" onclick="go('thorough')">別の範囲をやる</button>
+      <button class="ghost" onclick="go('home')">ホームへ</button></div></div>`;
+    const rate=th.total?Math.round(th.cleared.length/th.total*100):0;
+    return `<div class="session-wrap">
+     <div class="result-hero"><div>🎯 徹底モード ${th.round}周目おわり</div>
+      <div class="score" style="font-size:44px">制覇率 ${rate}%</div>
+      <div>${th.cleared.length} / ${th.total}件クリア・ミス ${wrong.length}件をもう一周</div></div>
+     <div class="panel"><h3>ミスした単語（${wrong.length}件）</h3>
+      ${wrong.map(x=>`<div class="wrong-item"><b>${esc(x.w.word)}</b><span class="muted">${esc(x.w.phonetic||"")}</span><span>${esc(x.w.meaning)}</span></div>`).join("")}
+      <div class="row" style="margin-top:14px">
+       <button class="primary" style="padding:13px 28px" onclick="thoroughNextRound()">ミスだけ${th.round+1}周目へ</button>
+       <button class="ghost" onclick="go('home')">いったんやめる</button></div></div></div>`;
+  }
   return `<div class="session-wrap">
    <div class="result-hero"><div>結果</div>
     ${(()=>{const pct=r.length?ok/r.length:0,C=2*Math.PI*64;
@@ -511,7 +570,8 @@ function resultsView(){ const r=session.results,ok=r.filter(x=>x.ok).length,wron
      <button class="primary" onclick="startCards([${wrong.map(x=>x.w.id).join(",")}])">間違えた単語をカードで復習</button>
      <button class="ghost" onclick="retryWrong([${wrong.map(x=>x.w.id).join(",")}])">間違えた単語だけ再テスト</button></div></div>`:""}
    <p style="text-align:center;margin-top:18px"><button class="ghost" onclick="go('home')">ホームへ</button></p></div>`; }
-function retryWrong(ids){ session={queue:words().filter(w=>ids.includes(w.id)),i:0,results:[],types:["meaning","spell","cloze","listen"],test:true,streak:0}; view="session"; render(); }
+function retryWrong(ids){ const deck=(session&&session.deck)||store.deck;
+  session={queue:DATA[deck].filter(w=>ids.includes(w.id)),i:0,results:[],types:["meaning","spell","cloze","listen"],test:true,streak:0,deck}; view="session"; render(); }
 function rangeSelect(id){ return `<select id="${id}"><option value="all">全部</option><option value="due">復習期限</option>
   <option value="new">未学習</option><option value="weak">苦手</option>
   ${Object.entries(DECKS[store.deck].levels).map(([k,v])=>`<option value="lv${k}">${v}</option>`).join("")}</select>`; }
@@ -530,7 +590,25 @@ function cardsView(){ if(!cardState) return deckControls()+`<div class="card" st
    </div>
    <p style="margin-top:18px"><button class="primary" style="padding:13px 34px" onclick="startCards()">はじめる</button></p></div>`;
   const w=cardState.queue[cardState.i];
-  if(!w){ const again=cardState.again; return `<div class="session-wrap">
+  if(!w){ const again=cardState.again, th=cardState.thorough;
+    if(th){
+      if(!again.length) return `<div class="session-wrap">
+       <div class="conquer-hero"><div class="big-trophy">🏆</div>
+        <h2 style="margin:6px 0">範囲制覇！</h2>
+        <div>${esc(th.label)} 全${th.total}件を${th.round}周で全部わかった</div></div>
+       <div class="row" style="justify-content:center;margin-top:18px">
+        <button class="primary" onclick="cardState=null;go('thorough')">別の範囲をやる</button>
+        <button class="ghost" onclick="cardState=null;go('home')">ホームへ</button></div></div>`;
+      const cleared=th.total-again.length, rate=th.total?Math.round(cleared/th.total*100):0;
+      return `<div class="session-wrap">
+       <div class="result-hero"><div>🎯 徹底カード ${th.round}周目おわり</div>
+        <div class="score" style="font-size:44px">制覇率 ${rate}%</div>
+        <div>わかった ${cleared} / ${th.total}件・まだ ${again.length}枚</div></div>
+       <div class="row" style="justify-content:center;margin-top:18px">
+        <button class="primary" style="padding:13px 28px" onclick="thoroughCardNextRound()">まだだけ${th.round+1}周目へ</button>
+        <button class="ghost" onclick="cardState=null;go('home')">いったんやめる</button></div></div>`;
+    }
+    return `<div class="session-wrap">
    <div class="result-hero"><div>一周終わり</div><div class="score">${cardState.known}枚</div>
     <div>わかった ${cardState.known}枚／まだ ${again.length}枚</div></div>
    <div class="row" style="justify-content:center;margin-top:18px">
@@ -546,7 +624,11 @@ function cardsView(){ if(!cardState) return deckControls()+`<div class="card" st
    ${(w.derivatives||[]).length?`<div class="muted">派生語: ${w.derivatives.map(d=>`${esc(d.word)}（${esc(d.pos)} ${esc(d.meaning)}）`).join("、")}</div>`:""}
    <div class="ex" style="margin-top:10px">${highlightEx(w)}</div>
    <div class="ex-ja">${esc(w.bookExampleJa||w.exampleJa||"")}</div>`;
+  const cth=cardState.thorough;
   return `<div class="flash-stage">
+   ${cth?`<div class="thorough-banner" style="margin:0 0 12px"><span>🎯 徹底カード ${cth.round}周目</span>
+     <span>残り ${cardState.queue.length-cardState.i}枚</span>
+     <span>制覇率 ${cth.total?Math.round((cth.total-cth.remainingAtRoundStart+cardState.known)/cth.total*100):0}%</span></div>`:""}
    <div class="progress-row"><b>${cardState.i+1} / ${cardState.queue.length}</b>
     <div class="progress"><i style="width:${cardState.i/cardState.queue.length*100}%"></i></div>
     <span class="muted">わかった ${cardState.known}</span>
@@ -557,21 +639,24 @@ function cardsView(){ if(!cardState) return deckControls()+`<div class="card" st
     <button class="ghost" onclick="speak('${esc(w.answer||w.word)}')">🔊 発音</button>
     <button class="grow" style="padding:15px;background:#fdecec;color:var(--red)" onclick="cardAnswer(false)">まだ</button>
     <button class="primary grow" style="padding:15px" onclick="cardAnswer(true)">わかった</button></div></div>`; }
-function startCards(ids){ let q;
-  if(ids&&ids.length) q=words().filter(w=>ids.includes(w.id));
+function startCards(ids,opts){ opts=opts||{}; let q;
+  const deck=opts.deck||(cardState&&cardState.deck)||(session&&session.deck)||store.deck;
+  if(ids&&ids.length) q=DATA[deck].filter(w=>ids.includes(w.id));
   else{ q=rangeWords(($("#cRange")||{}).value||"all");
     if(!$("#cShuffle")||$("#cShuffle").value==="1") q=shuffle(q); }
   if(!q.length){alert("その範囲に単語がないよ");return;}
-  cardState={queue:q,i:0,flipped:false,dir:$("#cDir")?$("#cDir").value:"en",known:0,again:[]};
+  cardState={queue:q,i:0,flipped:false,dir:opts.dir||($("#cDir")?$("#cDir").value:"en"),known:0,again:[],deck,
+    thorough:opts.thorough||null};
   view="cards"; render(); }
-function cardAnswer(ok){ const w=cardState.queue[cardState.i]; record(w,ok);
-  if(ok)cardState.known++; else {cardState.again.push(w); cardState.queue.push(w);}
+function cardAnswer(ok){ const w=cardState.queue[cardState.i]; record(w,ok,cardState.deck);
+  if(ok)cardState.known++; else {cardState.again.push(w); if(!cardState.thorough)cardState.queue.push(w);}
   cardState.i++; cardState.flipped=false; render(); }
 function bookView(){ let ws=words();
   if(bookState.level!=="all")ws=ws.filter(w=>w.level===+bookState.level);
   if(bookState.q){const q=bookState.q.toLowerCase();ws=ws.filter(w=>w.word.toLowerCase().includes(q)||w.meaning.includes(bookState.q));}
-  const pages=Math.max(1,Math.ceil(ws.length/12)); bookState.page=Math.max(0,Math.min(bookState.page,pages-1));
-  const page=ws.slice(bookState.page*12,bookState.page*12+12);
+  const perPage=window.matchMedia("(max-width:640px)").matches?6:12;
+  const pages=Math.max(1,Math.ceil(ws.length/perPage)); bookState.page=Math.max(0,Math.min(bookState.page,pages-1));
+  const page=ws.slice(bookState.page*perPage,bookState.page*perPage+perPage);
   const unit=bookState.level==="all"?DECKS[store.deck].name:DECKS[store.deck].levels[bookState.level];
   return deckControls()+`
   <div class="book-toolbar">
@@ -590,9 +675,9 @@ function bookView(){ let ws=words();
    <button class="edge-tap l" onclick="bookPage(-1)" aria-label="前のページ"></button>
    <button class="edge-tap r" onclick="bookPage(1)" aria-label="次のページ"></button>
    <div id="sheet" class="${bookState.sheet?"on":""}" style="left:${bookState.sheetX}%"></div>
-   <div class="book-head"><span>${esc(unit)}</span><span>${bookState.page*12+1}–${bookState.page*12+page.length}</span></div>
+   <div class="book-head"><span>${esc(unit)}</span><span>${bookState.page*perPage+1}–${bookState.page*perPage+page.length}</span></div>
    ${page.map((w,i)=>`<div class="wrow">
-    <div><div class="wline"><span class="wnum">${bookState.page*12+i+1}</span><span class="wcheck">□□□</span></div>
+    <div><div class="wline"><span class="wnum">${bookState.page*perPage+i+1}</span><span class="wcheck">□□□</span></div>
       <div class="w">${esc(w.word)}</div>
      <div class="phon2">${esc(w.phonetic||"")} ${esc(w.syllables||"")}</div>
      <button class="speak-btn" onclick="speak('${esc(w.answer||w.word)}')">🔊</button><button class="speak-btn" onclick="speak('${esc(w.answer||w.word)}',0.6)">ゆっくり</button></div>
@@ -604,7 +689,7 @@ function bookView(){ let ws=words();
   </div></div>
   <div class="book-nav">
    <button class="ghost" ${bookState.page?"":"disabled"} onclick="bookPage(-1)">← 前のページ</button>
-   <span class="grow muted" style="text-align:center">${bookState.page+1} / ${pages} 見開き</span>
+   <span class="grow muted" style="text-align:center">${bookState.page+1} / ${pages} ${perPage===6?"ページ":"見開き"}</span>
    <button class="ghost" ${bookState.page<pages-1?"":"disabled"} onclick="bookPage(1)">次のページ →</button></div>
   <p class="muted" style="font-size:13px">赤シートはどこをドラッグしても動くよ。長押しでチラ見。シートを外すと横スワイプでページめくり、ピンチで拡大。</p>`; }
 function bookPage(d){ bookState.page+=d; render(); }
@@ -703,6 +788,142 @@ function rankingView(){ const s=myScore(),p=profile();
    </div>
    <div class="panel"><h3>順位</h3>${list}</div>
   </div>`; }
+
+/* ===== テスト範囲徹底モード ===== */
+let thoroughSel=null;
+function thoroughDefault(){ if(!thoroughSel)
+  thoroughSel=(store.thoroughSel&&DATA[store.thoroughSel.deck])?store.thoroughSel
+    :{deck:"school",from:5,to:6,fromNo:"",toNo:"",dir:"en"};
+  return thoroughSel; }
+function thoroughWords(sel){ let ws=DATA[sel.deck].filter(w=>w.level>=sel.from&&w.level<=sel.to);
+  const a=parseInt(sel.fromNo,10),b=parseInt(sel.toNo,10);
+  const start=isNaN(a)?0:Math.max(0,a-1), end=isNaN(b)?ws.length:Math.min(ws.length,b);
+  return ws.slice(start,Math.max(start,end)); }
+function thoroughLabel(sel){ const lv=DECKS[sel.deck].levels;
+  return DECKS[sel.deck].name+" "+(sel.from===sel.to?lv[sel.from]:lv[sel.from]+"〜"+lv[sel.to]); }
+function setThorough(patch){ Object.assign(thoroughDefault(),patch);
+  const sel=thoroughSel, maxLv=Math.max(...Object.keys(DECKS[sel.deck].levels).map(Number));
+  sel.from=Math.max(1,Math.min(sel.from,maxLv)); sel.to=Math.max(sel.from,Math.min(sel.to,maxLv));
+  store.thoroughSel=sel; save(); render(); }
+function thoroughView(){ const sel=thoroughDefault(), ws=thoroughWords(sel);
+  const lvOpts=cur=>Object.entries(DECKS[sel.deck].levels)
+    .map(([k,v])=>`<option value="${k}" ${+k===cur?"selected":""}>${v}</option>`).join("");
+  return `<div class="card" style="max-width:760px;margin:12px auto">
+   <div class="thorough-hero"><div class="kicker">テスト範囲徹底モード</div>
+    <h2>🎯 範囲を全部つぶす</h2>
+    <div style="color:#e3d7ff">範囲内を全問やって、ミスだけ繰り返して全問正解まで回すよ。</div></div>
+   <div class="setup-grid" style="margin-top:18px">
+    <div><label>デッキ</label><select onchange="setThorough({deck:this.value,from:1,to:Math.max(...Object.keys(DECKS[this.value].levels).map(Number)),fromNo:'',toNo:''})">
+     ${Object.entries(DECKS).map(([k,v])=>`<option value="${k}" ${sel.deck===k?"selected":""}>${v.name}</option>`).join("")}</select></div>
+    <div><label>開始</label><select onchange="setThorough({from:+this.value})">${lvOpts(sel.from)}</select></div>
+    <div><label>終了</label><select onchange="setThorough({to:+this.value})">${lvOpts(sel.to)}</select></div>
+    <div><label>番号で絞る（任意・範囲内の何番目から）</label>
+     <div class="row"><input type="text" inputmode="numeric" placeholder="最初" value="${esc(sel.fromNo)}" style="width:80px"
+       onchange="setThorough({fromNo:this.value.replace(/[^0-9]/g,'')})">
+      <span class="muted">〜</span>
+      <input type="text" inputmode="numeric" placeholder="最後" value="${esc(sel.toNo)}" style="width:80px"
+       onchange="setThorough({toNo:this.value.replace(/[^0-9]/g,'')})"></div></div>
+   </div>
+   <div class="range-summary">${esc(thoroughLabel(sel))}：${ws.length}件
+    ${ws.length?`<div class="muted">最初「${esc(ws[0].word)}」〜 最後「${esc(ws[ws.length-1].word)}」</div>`
+               :`<div class="muted">この範囲に単語がないよ。番号を見直してね。</div>`}</div>
+   <p style="font-weight:700;color:var(--muted);font-size:13px;margin:18px 0 8px">徹底テストの形式（複数選べる）</p>
+   <div class="type-chips">
+    ${[["meaning","意味選択"],["spell","書く"],["cloze","文の中で"],["listen","リスニング"]].map(([v,l])=>
+      `<label><input type="checkbox" class="thType" value="${v}" checked>${l}</label>`).join("")}</div>
+   <div class="row" style="margin-top:20px">
+    <button class="primary" style="padding:14px 30px" ${ws.length?"":"disabled"} onclick="startThoroughTest()">🎯 徹底テストをはじめる</button>
+    <button class="ghost" style="padding:14px 26px" ${ws.length?"":"disabled"} onclick="startThoroughCards()">🃏 徹底カード</button>
+    <select onchange="setThorough({dir:this.value})" aria-label="カードの向き">
+     <option value="en" ${sel.dir==="en"?"selected":""}>英語→意味</option>
+     <option value="ja" ${sel.dir==="ja"?"selected":""}>意味→英語</option></select>
+   </div></div>`; }
+function startThoroughTest(){ const sel=thoroughDefault(), ws=thoroughWords(sel);
+  const types=[...document.querySelectorAll(".thType:checked")].map(x=>x.value);
+  if(!types.length){alert("形式を1つ以上選んでね");return;}
+  if(!ws.length){alert("その範囲に単語がないよ");return;}
+  session={queue:shuffle(ws),i:0,results:[],types:shuffle(types),test:true,streak:0,deck:sel.deck,
+    thorough:{round:1,total:ws.length,cleared:[],label:thoroughLabel(sel)}};
+  view="session"; render(); }
+function thoroughNextRound(){ const th=session.thorough;
+  const wrong=session.results.filter(x=>!x.ok).map(x=>x.w);
+  session={queue:shuffle(wrong),i:0,results:[],types:session.types,test:true,streak:0,deck:session.deck,
+    thorough:{...th,round:th.round+1}};
+  view="session"; render(); }
+function startThoroughCards(){ const sel=thoroughDefault(), ws=thoroughWords(sel);
+  if(!ws.length){alert("その範囲に単語がないよ");return;}
+  startCards(ws.map(w=>w.id),{deck:sel.deck,dir:sel.dir,
+    thorough:{round:1,total:ws.length,label:thoroughLabel(sel),remainingAtRoundStart:ws.length}});
+  cardState.queue=shuffle(cardState.queue); render(); }
+function thoroughCardNextRound(){ const th=cardState.thorough, again=cardState.again;
+  startCards(again.map(w=>w.id),{deck:cardState.deck,dir:cardState.dir,
+    thorough:{...th,round:th.round+1,remainingAtRoundStart:again.length}});
+  cardState.queue=shuffle(cardState.queue); render(); }
+
+/* ===== デバイス間同期 (同期コード方式 / Netlify Functions + Blobs) =====
+   API仕様は Space版と共通: POST {data}→{code,updatedAt} /
+   GET ?code=→{data,updatedAt} / PUT {code,data}→{code,updatedAt} */
+let syncMeta=JSON.parse(localStorage.getItem("vocabPWA.sync")||"null")||{code:"",lastSyncAt:""};
+let syncMsg={text:"",ok:true}, syncBusy=false;
+function saveSyncMeta(){ localStorage.setItem("vocabPWA.sync",JSON.stringify(syncMeta)); }
+function syncPayload(){ return {app:"LEXA",version:1,exportedAt:new Date().toISOString(),store}; }
+function syncPanel(){ const code=syncMeta.code;
+  const last=syncMeta.lastSyncAt?new Date(syncMeta.lastSyncAt).toLocaleString("ja-JP"):"まだ";
+  return `<p class="muted" style="margin:0 0 12px">同期コードを使うと、スマホとiPadで進捗をそろえられるよ。コードを知ってる人だけが読み書きできる。</p>
+   ${code?`<div style="margin-bottom:12px"><span class="muted">連携中のコード</span><br>
+     <span class="sync-code">${esc(code)}</span>
+     <div class="muted" style="font-size:13px;margin-top:6px">最終同期: ${esc(last)}</div></div>
+    <div class="row">
+     <button class="primary" ${syncBusy?"disabled":""} onclick="syncUpload(false)">⬆ 今すぐアップロード</button>
+     <button class="ghost" ${syncBusy?"disabled":""} onclick="syncDownload(false)">⬇ 今すぐダウンロード</button>
+     <button class="ghost" ${syncBusy?"disabled":""} onclick="syncUnlink()">連携解除</button></div>`
+   :`<div class="row">
+     <button class="primary" ${syncBusy?"disabled":""} onclick="syncUpload(true)">コードを発行してアップロード</button></div>
+    <div class="row" style="margin-top:12px">
+     <input id="syncCodeInput" type="text" placeholder="同期コード（例 ABCD-2345）" autocomplete="off"
+      autocapitalize="characters" style="flex:1;min-width:170px;text-transform:uppercase">
+     <button class="ghost" ${syncBusy?"disabled":""} onclick="syncDownload(true)">コードで取り込む</button></div>`}
+   ${syncMsg.text?`<p class="sync-msg ${syncMsg.ok?"ok":"ng"}">${esc(syncMsg.text)}</p>`:""}`; }
+async function syncFetch(method,url,body){ const r=await fetch(url,{method,
+    headers:body?{"content-type":"application/json"}:undefined,
+    body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||("通信エラー "+r.status));
+  return d; }
+async function syncUpload(isNew){
+  if(!isNew&&!confirm("クラウド側の進捗を、この端末の進捗で上書きするよ。いい？"))return;
+  syncBusy=true; syncMsg={text:"アップロード中…",ok:true}; render();
+  try{ const d=isNew
+      ? await syncFetch("POST","/.netlify/functions/sync",{data:syncPayload()})
+      : await syncFetch("PUT","/.netlify/functions/sync",{code:syncMeta.code,data:syncPayload()});
+    syncMeta={code:d.code||syncMeta.code,lastSyncAt:d.updatedAt||new Date().toISOString()};
+    saveSyncMeta();
+    syncMsg={text:isNew?`✅ コードを発行したよ。別の端末で ${syncMeta.code} を入れてね。`:"✅ アップロードできたよ。",ok:true};
+  }catch(e){ syncMsg={text:"❌ アップロードできなかった（"+e.message+"）",ok:false}; }
+  syncBusy=false; render(); }
+async function syncDownload(fromInput){
+  let code=syncMeta.code;
+  if(fromInput){ const el=$("#syncCodeInput"); code=(el?el.value:"").trim().toUpperCase();
+    if(!code){alert("同期コードを入れてね");return;} }
+  if(!confirm("この端末の進捗を、クラウド側の進捗で上書きするよ。いい？"))return;
+  syncBusy=true; syncMsg={text:"ダウンロード中…",ok:true}; render();
+  try{ const d=await syncFetch("GET","/.netlify/functions/sync?code="+encodeURIComponent(code));
+    const incoming=d.data&&d.data.store;
+    if(!incoming||typeof incoming!=="object"||!incoming.profiles||typeof incoming.profiles!=="object")
+      throw new Error("データの形式が合わない");
+    store=incoming; if(!store.current||!store.profiles[store.current])
+      store.current=Object.keys(store.profiles)[0]||"ゲスト";
+    if(!DECKS[store.deck])store.deck="eiken2";
+    profile(); save();
+    syncMeta={code:code.includes("-")?code:code.slice(0,4)+"-"+code.slice(4),
+      lastSyncAt:d.updatedAt||new Date().toISOString()};
+    saveSyncMeta();
+    syncMsg={text:"✅ 取り込めたよ。進捗がそろった。",ok:true};
+  }catch(e){ syncMsg={text:"❌ 取り込めなかった（"+e.message+"）",ok:false}; }
+  syncBusy=false; render(); }
+function syncUnlink(){ if(!confirm("この端末の連携を解除するよ（クラウド側のデータは残る）。いい？"))return;
+  syncMeta={code:"",lastSyncAt:""}; saveSyncMeta();
+  syncMsg={text:"連携を解除したよ。",ok:true}; render(); }
 function testView(){ return deckControls()+`<div class="card" style="max-width:760px;margin:12px auto">
   <h2 style="margin-top:0">単語テスト</h2>
   <div class="setup-grid">
@@ -713,7 +934,9 @@ function testView(){ return deckControls()+`<div class="card" style="max-width:7
   <div class="type-chips">
    ${[["meaning","意味選択"],["spell","書く"],["cloze","文の中で"],["listen","リスニング"]].map(([v,l])=>
      `<label><input type="checkbox" class="tType" value="${v}" checked>${l}</label>`).join("")}</div>
-  <p style="margin-top:20px"><button class="primary" style="padding:13px 34px" onclick="startTest()">テストをはじめる</button></p></div>`; }
+  <p style="margin-top:20px"><button class="primary" style="padding:13px 34px" onclick="startTest()">テストをはじめる</button></p>
+  <div class="range-summary">🎯 テスト範囲を全部つぶしたいときは
+   <button class="ghost" style="margin-left:8px" onclick="go('thorough')">徹底モードへ</button></div></div>`; }
 function startTest(){ const r=($("#tRange")||{}).value||"all",n=+(($("#tCount")||{}).value||10);
   const types=[...document.querySelectorAll(".tType:checked")].map(x=>x.value);
   if(!types.length){alert("形式を1つ以上選んでね");return;}
@@ -749,15 +972,21 @@ function undoInk(){ inkStrokes.pop(); drawInk(); }
 function setupBook(){ const book=$("#book"),vp=$("#bookVp"); if(!book)return;
   applyBookTransform();
   const sh=$("#sheet");
-  if(sh&&bookState.sheet){ let drag=null,moved=0;
+  if(sh&&bookState.sheet){ let drag=null,moved=0,peekTimer=null;
     sh.addEventListener("pointerdown",e=>{drag={x:e.clientX,left:bookState.sheetX,t:Date.now()};moved=0;
-      sh.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();});
+      sh.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();
+      peekTimer=setTimeout(()=>{ if(drag&&moved<6)sh.classList.add("peek"); },450); });
     sh.addEventListener("pointermove",e=>{if(!drag)return;const r=book.getBoundingClientRect();
       moved=Math.max(moved,Math.abs(e.clientX-drag.x));
-      bookState.sheetX=Math.max(0,Math.min(48,drag.left+(e.clientX-drag.x)/r.width*100));
+      if(moved>=6){ clearTimeout(peekTimer); sh.classList.remove("peek"); }
+      const maxX=Math.max(0,100-sh.offsetWidth/r.width*100);
+      bookState.sheetX=Math.max(0,Math.min(maxX,drag.left+(e.clientX-drag.x)/r.width*100));
       sh.style.left=bookState.sheetX+"%";});
-    const end=()=>{ if(drag&&moved<6){ sh.classList.add("peek");
-        setTimeout(()=>sh.classList.remove("peek"),900); } drag=null; };
+    const end=()=>{ clearTimeout(peekTimer);
+      if(drag&&moved<6&&Date.now()-drag.t<450){ sh.classList.add("peek");
+        setTimeout(()=>sh.classList.remove("peek"),900); }
+      else sh.classList.remove("peek");
+      drag=null; };
     sh.addEventListener("pointerup",end); sh.addEventListener("pointercancel",end); }
   /* page swipe (sheet off) + pinch zoom + pan */
   let start=null,pinch=null;
@@ -781,8 +1010,11 @@ function setupBook(){ const book=$("#book"),vp=$("#bookVp"); if(!book)return;
     if(bookState.zoom===1){bookState.panX=0;bookState.panY=0;} applyBookTransform(); render(); }); }
 function render(){ nav();
   $("#app").innerHTML=`<div class="view-in">${view==="home"?home():view==="session"?sessionView():view==="cards"?cardsView():
-    view==="book"?bookView():view==="ranking"?rankingView():testView()}</div>`;
+    view==="book"?bookView():view==="ranking"?rankingView():view==="thorough"?thoroughView():testView()}</div>`;
   setupInk(); setupBook(); window.scrollTo(0,0); }
+let lastNarrow=window.matchMedia("(max-width:640px)").matches;
+addEventListener("resize",()=>{ const n=window.matchMedia("(max-width:640px)").matches;
+  if(n!==lastNarrow){ lastNarrow=n; if(DATA&&view==="book")render(); } });
 fetch("./data.json").then(r=>r.json()).then(d=>{DATA=d;render();})
  .catch(()=>{$("#app").innerHTML="<div class='card'>データの読み込みに失敗したよ。ネット接続を確認して再読み込みしてね。</div>";});
 if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
