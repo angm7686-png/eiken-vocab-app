@@ -1,6 +1,6 @@
 {
-  "name": "英単語練習アプリ",
-  "short_name": "英単語",
+  "name": "LEXA",
+  "short_name": "LEXA",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
