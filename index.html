@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LEXA</title>
-<meta name="theme-color" content="#070d1a">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" id="themeColor" content="#070d1a">
+<meta name="color-scheme" id="colorScheme" content="dark">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("vocabPWA.theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LEXA">
@@ -505,18 +506,114 @@ canvas#ink{background:repeating-linear-gradient(#fff,#fff 55px,#d5e0ee 56px);bor
 @media(prefers-reduced-motion:reduce){
  .burst,.confetti{display:none!important}
  *{animation:none!important;transition:none!important}}
+
+/* ===== v1.3.1: 白基調/黒基調 切替 (黒=v1.3ダーク, 白=明るい基調) ===== */
+.theme-toggle{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;
+ font-size:13px;font-weight:900;border:1px solid var(--line);background:var(--card);
+ color:var(--ink);box-shadow:var(--shadow-card)}
+@media(max-width:640px){.theme-toggle{padding:7px 11px;font-size:12.5px}}
+html[data-theme="light"]{color-scheme:light;--bg:#f2f6fb;--card:#fff;--ink:#17233f;
+--muted:#5b6b82;--line:#d5e0ee;--surface2:#e8eff8;--navy:#17233f;--navy2:#17233f;
+--blue:#0e9f8a;--coral:#e8502f;--coralbg:#fdeee9;--tealbg:#e2f4f0;--amber:#b7791f;
+--amberbg:#fdf3dd;--green:#15803d;
+--hero-bg:linear-gradient(135deg,#17233f 0%,#14324a 55%,#0b4f46 130%);
+--shadow-card:0 1px 2px rgba(23,35,63,.05),0 8px 24px -12px rgba(23,35,63,.18);
+--shadow-pop:0 2px 6px rgba(23,35,63,.08),0 18px 40px -14px rgba(23,35,63,.35)}
+html[data-theme="light"] body{background:
+ radial-gradient(900px 500px at 110% -10%,rgba(14,159,138,.10),transparent 60%),
+ radial-gradient(800px 500px at -10% 0%,rgba(23,35,63,.08),transparent 60%),var(--bg);
+ background-attachment:fixed;color:var(--ink)}
+html[data-theme="light"] .topbar{background:rgba(242,246,251,.92)}
+html[data-theme="light"] .tabs{background:#fff;border-color:var(--line)}
+html[data-theme="light"] .tabs button{color:#43536b}
+html[data-theme="light"] .tabs button.on{background:var(--navy);color:#f2f6fb;box-shadow:none}
+html[data-theme="light"] nav.bottom{background:rgba(255,255,255,.95);border-color:var(--line)}
+html[data-theme="light"] nav.bottom button{color:#43536b}
+html[data-theme="light"] nav.bottom button.on{background:var(--navy);color:#f2f6fb;box-shadow:none}
+html[data-theme="light"] button{background:#e8edf5;color:var(--ink)}
+html[data-theme="light"] button.primary{background:linear-gradient(135deg,#ff7a59,#f2502f);color:#fff;
+ box-shadow:0 8px 26px -8px rgba(232,80,47,.55)}
+html[data-theme="light"] button.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+html[data-theme="light"] select,html[data-theme="light"] input[type=text]{background:#fff;color:var(--ink);border-color:var(--line)}
+html[data-theme="light"] .card,html[data-theme="light"] .panel,html[data-theme="light"] .stat-card,
+html[data-theme="light"] .qcard,html[data-theme="light"] .book-toolbar,html[data-theme="light"] .install-bar,
+html[data-theme="light"] .brand-pill,html[data-theme="light"] .progress-row{background:#fff}
+html[data-theme="light"] .brand-pill{border-color:var(--line);color:var(--muted)}
+html[data-theme="light"] .theme-toggle{background:#fff;color:var(--ink)}
+html[data-theme="light"] .lexa-mark{background:#17233f;box-shadow:none}
+html[data-theme="light"] .lexa-word{color:var(--ink)}
+html[data-theme="light"] #appVersion{color:var(--blue)}
+html[data-theme="light"] .hero,html[data-theme="light"] .rank-hero,
+html[data-theme="light"] .result-hero{background:var(--hero-bg)}
+html[data-theme="light"] .hero .cta .primary{background:linear-gradient(135deg,#ff7a59,#f2502f);color:#fff;
+ box-shadow:0 10px 30px -8px rgba(232,80,47,.6)}
+html[data-theme="light"] .hero .cta .sub{background:linear-gradient(135deg,#0e9f8a,#0b7a6a);color:#fff;
+ box-shadow:0 8px 24px -10px rgba(14,159,138,.55)}
+html[data-theme="light"] .hero .cta .sub.review{background:#f2f6fb;color:var(--navy)}
+html[data-theme="light"] .hero .cta .sub.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+html[data-theme="light"] .deck-pills button{background:#fff;border-color:var(--line);color:var(--muted)}
+html[data-theme="light"] .deck-pills button.on{background:var(--navy);color:#fff;box-shadow:none}
+html[data-theme="light"] .choice{background:#f2f6fb;border-color:var(--line);color:var(--ink)}
+html[data-theme="light"] .choice.ok{background:var(--tealbg);border-color:var(--blue);box-shadow:none}
+html[data-theme="light"] .choice.ng{background:var(--coralbg);border-color:var(--coral)}
+html[data-theme="light"] .mode-toggle{background:#dde5f0}
+html[data-theme="light"] .mode-toggle button{color:var(--ink)}
+html[data-theme="light"] .mode-toggle button.on{background:#fff;color:var(--ink);
+ box-shadow:0 1px 4px rgba(20,35,63,.18)}
+html[data-theme="light"] .spell-input{background:#f2f6fb;color:var(--ink);border-color:var(--line)}
+html[data-theme="light"] .flash{background:#fff;border-color:var(--line)}
+html[data-theme="light"] .type-chips label{background:#f6f8fc;border-color:var(--line);color:var(--ink)}
+html[data-theme="light"] .type-chips label:has(input:checked){background:var(--tealbg);border-color:var(--blue);color:var(--blue)}
+html[data-theme="light"] .bar,html[data-theme="light"] .progress{background:#e6ecf5}
+html[data-theme="light"] .bar i,html[data-theme="light"] .progress i{background:linear-gradient(90deg,#0e9f8a,#2dd4bf);box-shadow:none}
+html[data-theme="light"] .weak-item,html[data-theme="light"] .wrong-item{border-color:#eef2f8}
+html[data-theme="light"] .welcome{border-color:#bfd3f7;background:#f4f8ff}
+html[data-theme="light"] .skeleton{background:linear-gradient(100deg,#e3ebf6,#f2f6fb,#e3ebf6)}
+html[data-theme="light"] .thorough-banner{background:#f3eafd;color:#3b1d5e}
+html[data-theme="light"] .range-summary{background:var(--tealbg)}
+html[data-theme="light"] .sync-code{color:var(--navy)}
+html[data-theme="light"] .ex b{color:#101828}
+html[data-theme="light"] .fb.ok{background:var(--tealbg);box-shadow:none}
+html[data-theme="light"] .fb.ng{background:var(--coralbg)}
+html[data-theme="light"] canvas#ink{background:repeating-linear-gradient(#fff,#fff 55px,#d5e0ee 56px);border-color:var(--line)}
+html[data-theme="light"] .book{background:#fff;color:#1c2434}
+@media(max-width:640px){html[data-theme="light"] .book-nav{background:rgba(255,255,255,.96);border-color:var(--line)}}
+html[data-theme="light"] .podium-stage{background:
+ radial-gradient(420px 220px at 50% -40px,rgba(242,183,5,.20),transparent 65%),
+ radial-gradient(380px 200px at 15% 0%,rgba(14,159,138,.12),transparent 60%),#eef3fa}
+html[data-theme="light"] .podium .pname{color:var(--ink)}
+html[data-theme="light"] .rank-row{border-color:#eef2f8}
+html[data-theme="light"] .rank-row.me{background:linear-gradient(90deg,rgba(14,159,138,.16),rgba(14,159,138,.04))}
+html[data-theme="light"] .rank-score{color:var(--navy)}
+html[data-theme="light"] .rank-delta.down{background:var(--surface2);color:var(--muted)}
+html[data-theme="light"] .top-note{color:#d97706}
 </style>
 </head>
 <body>
 <div class="topbar"><div class="topbar-in">
  <div class="brand"><span class="lexa-mark">L<i>.</i></span><span><span class="lexa-word">LEXA</span><br><span class="lexa-sub">書いて覚える英単語 <span id="appVersion"></span></span></span></div>
  <span class="brand-pill">✎ 手書き・赤シート・ランキング</span>
+ <button id="themeToggle" class="theme-toggle" type="button" aria-label="白基調と黒基調を切り替える"></button>
  <div class="tabs" id="tabs"></div>
 </div></div>
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.3";
+const APP_VERSION="v1.3.1";
+/* 白基調/黒基調 切替 */
+function applyTheme(t){
+ document.documentElement.dataset.theme=t;
+ try{localStorage.setItem("vocabPWA.theme",t)}catch(e){}
+ const tc=document.getElementById("themeColor"); if(tc) tc.content=(t==="light"?"#f2f6fb":"#070d1a");
+ const cs=document.getElementById("colorScheme"); if(cs) cs.content=t;
+ const btn=document.getElementById("themeToggle");
+ if(btn){ btn.textContent=(t==="light"?"🌙 黒基調":"☀️ 白基調");
+  btn.setAttribute("aria-pressed", t==="light"?"true":"false"); }
+}
+applyTheme(document.documentElement.dataset.theme==="light"?"light":"dark");
+document.getElementById("themeToggle").addEventListener("click",()=>{
+ applyTheme(document.documentElement.dataset.theme==="light"?"dark":"light");
+});
 "use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DECKS={eiken2:{name:"英検2級",levels:{1:"頻出",2:"標準",3:"発展",4:"熟語"}},school:{name:"学校 DataBase 1700",levels:{1:"Level 1",2:"Level 2",3:"Level 3",4:"Level 4",5:"Level 5",6:"Level 6"}}};
