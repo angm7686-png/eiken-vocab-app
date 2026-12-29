@@ -749,6 +749,73 @@ details.usage summary{font-size:18px;padding:4px 0}
  .sub-sub{font-size:12.5px}
  .record-wrap .panel,.settings-wrap .panel{padding:22px 20px}
 }
+
+/* ===== v1.7.2 ホーム・記録・設定の見やすさ ===== */
+.hero{padding:30px}
+.hero h2{font-size:38px}
+.hero p{font-size:16px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr)}
+.chip{padding:14px 16px;font-size:14px}
+.chip b{font-size:30px;margin-top:2px}
+.hero .cta .primary{min-height:72px;font-size:24px;padding:20px 24px}
+.hero .cta .sub{min-height:56px;font-size:18px}
+.compact-card{padding:24px}
+.compact-card h3{font-size:19px;margin-bottom:14px}
+.streak-big{font-size:38px;line-height:1.25}
+.mission .mrow{font-size:16px}
+.mission{margin:14px 0}
+.cd-rate{font-size:40px;line-height:1.25}
+.section-title{font-size:22px;font-weight:900;margin:26px 2px 12px}
+.section-sub{color:var(--muted);font-weight:700;margin:-6px 2px 12px;font-size:14px}
+.record-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.record-grid .panel{margin-top:0}
+.lv-title{font-size:30px;line-height:1.3}
+.badge-grid{grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.badge{padding:16px 8px;font-size:13.5px;line-height:1.45}
+.badge .bic{font-size:34px;margin-bottom:4px}
+.badge-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:20px}
+.badge-head b{font-size:18px}
+.badge-head span{color:var(--muted);font-weight:900;font-size:20px}
+.stat-card .lab{font-size:14px}
+.stat-card .val{font-size:38px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.settings-grid .panel{margin-top:0}
+.settings-grid .wide{grid-column:1/-1}
+.setting-desc{color:var(--muted);font-weight:700;font-size:14px;margin:0 0 14px;line-height:1.6}
+.settings-wrap .panel h3{font-size:21px;margin-bottom:6px}
+.settings-wrap button,.record-wrap button,.compact-card button{min-height:48px}
+.settings-wrap select,.settings-wrap input[type=text],.settings-wrap input[type=date]{min-height:48px;font-size:16px}
+.settings-wrap .deck-pills{max-width:none;margin:0 0 4px}
+.settings-wrap .deck-pills button{min-height:56px;font-size:16px;padding:14px 10px}
+.settings-wrap .person-row{justify-content:flex-start;margin:0}
+.settings-wrap .person-row select{flex:1;min-width:140px}
+.theme-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.theme-row button{min-height:60px;font-size:17px;font-weight:900}
+@media(max-width:900px){
+ .home-compact{grid-template-columns:1fr}
+ .settings-grid{grid-template-columns:1fr}
+ .settings-grid .wide{grid-column:auto}
+ .record-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+ main{padding:8px 12px calc(124px + env(safe-area-inset-bottom))}
+ .hero{padding:24px 20px;border-radius:24px}
+ .hero h2{font-size:30px}
+ .chips{grid-template-columns:repeat(3,1fr);gap:7px}
+ .chip{padding:11px 10px;font-size:12.5px}
+ .chip b{font-size:23px}
+ .hero .cta .primary{min-height:68px;font-size:22px}
+ .hero .cta .sub{min-height:54px;font-size:16px;padding:13px 14px}
+ .compact-card{padding:22px 20px}
+ .streak-big{font-size:34px}
+ .cd-rate{font-size:34px}
+ .badge-grid{grid-template-columns:repeat(2,1fr)}
+ .stat-grid{grid-template-columns:1fr 1fr}
+ .stat-card .val{font-size:32px}
+ .lv-title{font-size:26px}
+ .section-title{font-size:20px}
+ nav.bottom button{min-height:52px}
+}
 </style>
 </head>
 <body>
@@ -761,7 +828,7 @@ details.usage summary{font-size:18px;padding:4px 0}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.7.1";
+const APP_VERSION="v1.7.2";
 /* 白基調/黒基調 切替 */
 function applyTheme(t){
  document.documentElement.dataset.theme=t;
@@ -898,34 +965,53 @@ function battlePage(){ return subHead("compete","競う","🤜 友だち対戦",
 function pairPage(){ return subHead("compete","競う","🤝 ペア連続記録","2人ともやった日だけ記録が伸びる")+`<div style="max-width:860px;margin:0 auto">${pairCardHtml()}</div>`; }
 function recordView(){ const s=stats();
   return `<div class="record-wrap">${pageHead("📊 記録","レベル・称号・バッジと、これまでの学習の記録だよ。")}
-   <div class="home-compact">${streakCardHtml()}${missionCardHtml()}</div>
    ${levelCardHtml()}
-   <div class="stat-grid" style="margin-top:14px">
+   <div class="section-title">🔥 今日と今週</div>
+   <div class="home-compact">${streakCardHtml()}${missionCardHtml()}</div>
+   <div class="section-title">📈 学習の数字</div>
+   <div class="stat-grid">
      <div class="stat-card"><div class="lab">定着してきた</div><div class="val">${s.settled}<small>件</small></div></div>
      <div class="stat-card"><div class="lab">正答率</div><div class="val">${s.acc===null?"—":s.acc+"%"}</div></div>
      <div class="stat-card"><div class="lab">学習済み</div><div class="val">${s.learned}<small>/${s.total}</small></div></div>
      <div class="stat-card"><div class="lab">答えた問題</div><div class="val">${s.answered}<small>問</small></div></div>
    </div>
+   <div class="section-title">🎯 進み具合と苦手</div>
+   <div class="record-grid">
    <div class="panel"><h3>レベル別の進み具合（${DECKS[store.deck].name}）</h3>${levelBars()}</div>
    <div class="panel"><h3>苦手な単語</h3>${weakList()}</div>
+   </div>
    <div class="panel"><h3>📸 ストーリー画像</h3>
     <p class="muted" style="margin:0">今日の記録をストーリー風画像にしてシェアできるよ。</p>
     <button class="primary story-open" onclick="openStory('home')">📸 ストーリー画像を作る</button></div>
   </div>`; }
 function settingsView(){ const p=profile();
   const theme=document.documentElement.dataset.theme==="light"?"light":"dark";
-  return `<div class="settings-wrap">${pageHead("⚙️ 設定","デッキ・見た目・テスト範囲・同期の設定はここ。")}
-   <div class="panel"><h3>デッキと使う人</h3>${deckControls()}
-    <p class="muted" style="margin:10px 0 0">${esc(store.current)}さんの進捗として、この端末に保存されるよ。先にホーム画面に追加してから始めると、進捗が分かれない。</p>
-    <p class="muted" style="margin:8px 0 0">受験日: ${esc(p.examDate)}　<button class="link-btn" onclick="changeExamDate()">変える</button></p></div>
-   <div class="panel"><h3>見た目（白基調／黒基調）</h3>
-    <div class="row">
+  const names=Object.keys(store.profiles);
+  return `<div class="settings-wrap">${pageHead("⚙️ 設定","変えたいものを選んでね。設定は自動で保存されるよ。")}
+   <div class="settings-grid">
+   <div class="panel"><h3>🎓 デッキ</h3>
+    <p class="setting-desc">覚える単語帳を選ぶ。進捗はデッキごとに別々に残る。</p>
+    ${deckPills()}
+    <p class="muted" style="margin:12px 0 0">受験日: ${esc(p.examDate)}　<button class="link-btn" onclick="changeExamDate()">変える</button></p></div>
+   <div class="panel"><h3>☀️ 表示</h3>
+    <p class="setting-desc">白基調と黒基調を切り替える。</p>
+    <div class="theme-row">
      <button class="${theme==="light"?"primary":"ghost"}" onclick="applyTheme('light');render()">☀️ 白基調</button>
      <button class="${theme==="dark"?"primary":"ghost"}" onclick="applyTheme('dark');render()">🌙 黒基調</button>
     </div></div>
-   <div style="margin-top:14px">${countdownCardHtml()}</div>
-   <div class="panel"><h3>🔄 デバイス間同期</h3>${syncPanel()}</div>
-   <div class="panel"><details class="usage"><summary>使い方・書くコツ（タップで開く）</summary>
+   <div class="panel"><h3>👤 使う人</h3>
+    <p class="setting-desc">人を分けると進捗も分かれる。いまは${esc(store.current)}さんの進捗をこの端末に保存中。</p>
+    <div class="person-row">
+     <select onchange="store.current=this.value;profile();save();resetV16();render();loadV16()">${names.map(n=>`<option ${n===store.current?"selected":""}>${esc(n)}</option>`).join("")}</select>
+     <button class="ghost" onclick="addPerson()">＋ 使う人</button></div>
+    <p class="muted" style="margin:12px 0 0">先にホーム画面に追加してから始めると、進捗が分かれない。</p></div>
+   <div class="panel"><h3>🔄 デバイス間同期</h3>
+    <p class="setting-desc">同期コードでスマホとiPadの進捗をそろえる。</p>
+    ${syncPanel()}</div>
+   <div class="wide">${countdownCardHtml()}</div>
+   <div class="panel wide"><h3>❓ 使い方</h3>
+    <p class="setting-desc">困ったときはここを開いてね。</p>
+    <details class="usage"><summary>使い方・書くコツ（タップで開く）</summary>
     <ol class="usage-list">
      <li>はじめは3ステップ: ①デッキを選ぶ ②「3分コース」を押す ③書いて答え合わせ。</li>
      <li>タブの役割: ホーム=今日やること／学ぶ=カード・単語帳・テスト・徹底モード／競う=ランキング・対戦・ペア／記録=レベル・バッジ・統計／設定=デッキ・テーマ・同期。</li>
@@ -945,6 +1031,7 @@ function settingsView(){ const p=profile();
      <li>テスト範囲カウントダウンで、あと何日・制覇率・1日ペースが見える。</li>
      <li>今日の1対1は毎日自動マッチ。友だち対戦はコードを送り合う。</li>
     </ol></details></div>
+   </div>
   </div>`; }
 function changeExamDate(){ const v=prompt("受験日を入れてね（例 2027-05-30）",profile().examDate);
   if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v.trim())){profile().examDate=v.trim();save();render();} }
@@ -1378,10 +1465,10 @@ function levelCardHtml(){const pi=pointsInfo();
     <div class="lv-title">Lv.${pi.lv} ${pi.title}</div>
     <div class="muted" style="font-size:13px">${pi.points.toLocaleString()}pt${pi.nextTitle?`・次の称号「${pi.nextTitle}」まであと${pi.toNext.toLocaleString()}pt`:"・最高称号！"}</div>
     <div class="mbar" style="margin:8px 0"><i style="width:${pi.progress}%"></i></div>
-    <button class="ghost" onclick="showBadges=!showBadges;render()">🏅 バッジ ${badgeCount}/${BADGES.length}${showBadges?"（閉じる）":"（見る）"}</button>
-    ${showBadges?`<div class="badge-grid">${BADGES.map(b=>{const got=!!game().badges[b.id];
+    <div class="badge-head"><b>🏅 バッジ</b><span>${badgeCount} / ${BADGES.length}</span></div>
+    <div class="badge-grid">${BADGES.map(b=>{const got=!!game().badges[b.id];
       return `<div class="badge ${got?"":"locked"}"><span class="bic">${b.icon}</span>${b.name}
-      <small>${got?"獲得済み":Math.min(b.val(),b.goal)+"/"+b.goal+"・"+b.desc}</small></div>`;}).join("")}</div>`:""}
+      <small>${got?"獲得済み":Math.min(b.val(),b.goal)+"/"+b.goal+"・"+b.desc}</small></div>`;}).join("")}</div>
    </div>`;}
 function motivationHtml(){return `<div class="mot-grid">${streakCardHtml()}${missionCardHtml()}${levelCardHtml()}</div>`;}
 
