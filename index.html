@@ -189,6 +189,24 @@ canvas#ink{height:288px;border:2px solid var(--line);border-radius:16px;backgrou
 .deck-pills button{flex:1;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:900;padding:10px}
 .deck-pills button.on{background:var(--navy);color:#fff}
 .person-row{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+/* ranking */
+.tabs button{padding:7px 10px}
+.rank-wrap{max-width:760px;margin:0 auto}
+.rank-hero{background:var(--navy);color:#fff;border-radius:28px;padding:26px 28px}
+.rank-hero .kicker{color:#a9bce0;font-size:13px;font-weight:700;letter-spacing:.04em}
+.rank-hero .myscore{font-size:52px;font-weight:900;line-height:1.15}
+.rank-hero .myscore small{font-size:18px;color:#a9bce0}
+.rank-breakdown{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rank-row{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:11px 10px;border-bottom:1px solid #eef2f8;border-radius:12px}
+.rank-row:last-child{border-bottom:0}
+.rank-row.me{background:var(--tealbg);outline:2px solid var(--blue)}
+.rank-no{font-size:20px;font-weight:900;text-align:center;color:var(--muted)}
+.rank-row.top1 .rank-no{color:#d97706}.rank-row.top2 .rank-no{color:#64748b}.rank-row.top3 .rank-no{color:#b45309}
+.rank-name{font-weight:900;word-break:break-all}
+.rank-sub{color:var(--muted);font-size:12.5px;font-weight:600}
+.rank-score{font-size:22px;font-weight:900;color:var(--navy);white-space:nowrap}
+.rank-score small{font-size:12px;color:var(--muted)}
+@media(max-width:640px){nav.bottom button{font-size:12.5px;padding:11px 2px}.rank-hero .myscore{font-size:42px}}
 @media(max-width:640px){.flash{height:430px}.flash .word{font-size:48px}.big{font-size:44px}canvas#ink{height:176px}.hero .cta{grid-template-columns:1fr 1fr}.wrow{grid-template-columns:38% 62%}}
 </style>
 </head>
@@ -232,10 +250,10 @@ function pickQueue(n,mode){ const ws=words(), due=ws.filter(w=>{const p=prog(w);
   else{ q=[...shuffle(due).slice(0,Math.ceil(n*.6)),...fresh.slice(0,n)]; q=[...new Map(q.map(w=>[w.id,w])).values()].slice(0,n);
     if(q.length<n) q=q.concat(shuffle(ws.filter(w=>!q.includes(w))).slice(0,n-q.length)); }
   return q; }
-const NAV=[["home","🏠 ホーム"],["cards","🃏 カード"],["book","📖 単語帳"],["test","📝 テスト"]];
+const NAV=[["home","🏠 ホーム"],["cards","🃏 カード"],["book","📖 単語帳"],["test","📝 テスト"],["ranking","🏆 ランキング"]];
 function nav(){ const html=NAV.map(([v,l])=>`<button class="${view===v||(view==="session"&&v==="home")?"on":""}" onclick="go('${v}')">${l}</button>`).join("");
   $("#tabs").innerHTML=html; $("#bottomnav").innerHTML=html; }
-function go(v){view=v;session=null;if(v!=="cards")cardState=cardState;render();}
+function go(v){view=v;session=null;render();if(v==="ranking")loadRanking();}
 function deckControls(){ const names=Object.keys(store.profiles);
   return `<div class="deck-pills">
    <button class="${store.deck==="eiken2"?"on":""}" onclick="store.deck='eiken2';bookState.page=0;save();render()">🎓 英検2級</button>
@@ -473,6 +491,85 @@ function applyBookTransform(){ const b=$("#book"); if(!b)return;
   b.style.transform=`translate(${bookState.panX}px,${bookState.panY}px) scale(${bookState.zoom})`; }
 function renderBookOnly(){ render(); const el=document.querySelector('input[placeholder="検索"]');
   if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);} }
+
+/* ranking (Netlify Functions + Blobs)。スコア式はサーバー側と一致させる */
+let rankState={status:"idle",entries:[],total:0,myRank:null,error:"",submitting:false,submitted:false};
+function rankingId(){ const p=profile();
+  if(!p.rankingId){ p.rankingId=(crypto.randomUUID?crypto.randomUUID():
+    "id-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)); save(); }
+  return p.rankingId; }
+function myScore(){ const p=profile(); let learned=0,settled=0,correct=0,answered=0;
+  for(const [k,v] of Object.entries(p.progress)){
+    if(!k.startsWith("eiken2:")&&!k.startsWith("school:"))continue;
+    learned++; if((v.box||0)>=3)settled++;
+    correct+=v.correct||0; answered+=(v.correct||0)+(v.wrong||0); }
+  return {learned,settled,correct,answered,score:learned*10+settled*30+correct*2}; }
+async function loadRanking(){ rankState.status="loading"; rankState.error="";
+  if(view==="ranking")render();
+  try{ const r=await fetch("/.netlify/functions/ranking?id="+encodeURIComponent(rankingId()));
+    if(!r.ok)throw new Error("http "+r.status);
+    const d=await r.json();
+    rankState={...rankState,status:"ok",entries:d.entries||[],total:d.total||0,myRank:d.myRank};
+  }catch(e){ rankState.status="error";
+    rankState.error="ランキングを読み込めなかったよ。ネット接続を確認して、もう一度開いてみて。"; }
+  if(view==="ranking")render(); }
+async function submitRanking(){ const input=$("#rankName");
+  const name=(input?input.value:"").trim();
+  if(!name){alert("ニックネームを入れてね");return;}
+  if([...name].length>20){alert("ニックネームは20文字以内にしてね");return;}
+  profile().rankingName=name; save();
+  rankState.submitting=true; render();
+  try{ const s=myScore();
+    const r=await fetch("/.netlify/functions/ranking",{method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify({id:rankingId(),name,learned:s.learned,settled:s.settled,
+        correct:s.correct,answered:s.answered})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||("http "+r.status));
+    rankState={...rankState,status:"ok",entries:d.entries||[],total:d.total||0,
+      myRank:d.myRank,submitted:true,error:""};
+  }catch(e){ rankState.error="登録できなかったよ（"+e.message+"）。ネット接続を確認してみて。"; }
+  rankState.submitting=false; if(view==="ranking")render(); }
+function rankingView(){ const s=myScore(),p=profile();
+  const nick=p.rankingName||(store.current!=="ゲスト"?store.current:"");
+  const medals=["🥇","🥈","🥉"];
+  let list="";
+  if(rankState.status==="loading"||rankState.status==="idle")
+    list=`<p class="muted" style="text-align:center;margin:18px 0">読み込み中…</p>`;
+  else if(rankState.status==="error")
+    list=`<p style="text-align:center;margin:18px 0">${esc(rankState.error)}<br>
+      <button class="ghost" style="margin-top:10px" onclick="loadRanking()">もう一度読み込む</button></p>`;
+  else if(!rankState.entries.length)
+    list=`<p class="muted" style="text-align:center;margin:18px 0">まだ誰も登録してないよ。1位になれるチャンス！</p>`;
+  else list=rankState.entries.map((e,i)=>`<div class="rank-row ${i<3?"top"+(i+1):""} ${e.me?"me":""}">
+      <div class="rank-no">${medals[i]||(i+1)}</div>
+      <div><div class="rank-name">${esc(e.name)}${e.me?"（あなた）":""}</div>
+       <div class="rank-sub">学習済み ${e.learned}件・定着 ${e.settled}件・正解 ${e.correct}問</div></div>
+      <div class="rank-score">${e.score.toLocaleString()}<small> pt</small></div></div>`).join("");
+  return `<div class="rank-wrap">
+   <div class="rank-hero">
+    <div class="kicker">🏆 みんなのランキング${rankState.total?`（${rankState.total}人参加中）`:""}</div>
+    <div class="myscore">${s.score.toLocaleString()}<small> pt</small></div>
+    <div>${rankState.myRank?`今 <b>${rankState.myRank}位</b> だよ`:"まだ登録してないよ。登録すると順位が出る"}</div>
+    <div class="rank-breakdown">
+     <div class="chip">学習済み<b>${s.learned}件 ×10</b></div>
+     <div class="chip">定着<b>${s.settled}件 ×30</b></div>
+     <div class="chip">正解<b>${s.correct}問 ×2</b></div>
+    </div>
+    <p style="color:#c6d3ea;margin:12px 0 0;font-size:13px">英検2級と学校デッキの両方を合わせたスコアだよ。ニックネームとスコアは、リンクを知ってるみんなに見える。</p>
+   </div>
+   <div class="panel"><h3>スコアを登録・更新</h3>
+    <div class="row">
+     <input id="rankName" type="text" maxlength="20" placeholder="ニックネーム（20文字まで）"
+      value="${esc(nick)}" style="flex:1;min-width:160px">
+     <button class="primary" style="padding:11px 26px" ${rankState.submitting?"disabled":""}
+      onclick="submitRanking()">${rankState.submitting?"登録中…":rankState.myRank?"スコアを更新する":"ランキングに参加する"}</button>
+    </div>
+    ${rankState.submitted&&!rankState.error?`<p style="color:var(--blue);margin:10px 0 0">✅ 登録できたよ${rankState.myRank?`。今 ${rankState.myRank}位！`:""}</p>`:""}
+    ${rankState.error&&rankState.status==="ok"?`<p style="color:var(--coral);margin:10px 0 0">${esc(rankState.error)}</p>`:""}
+   </div>
+   <div class="panel"><h3>順位</h3>${list}</div>
+  </div>`; }
 function testView(){ return deckControls()+`<div class="card" style="max-width:760px;margin:12px auto">
   <h2 style="margin-top:0">単語テスト</h2>
   <div class="setup-grid">
@@ -551,7 +648,7 @@ function setupBook(){ const book=$("#book"),vp=$("#bookVp"); if(!book)return;
     if(bookState.zoom===1){bookState.panX=0;bookState.panY=0;} applyBookTransform(); render(); }); }
 function render(){ nav();
   $("#app").innerHTML= view==="home"?home():view==="session"?sessionView():view==="cards"?cardsView():
-    view==="book"?bookView():testView();
+    view==="book"?bookView():view==="ranking"?rankingView():testView();
   setupInk(); setupBook(); window.scrollTo(0,0); }
 fetch("./data.json").then(r=>r.json()).then(d=>{DATA=d;render();})
  .catch(()=>{$("#app").innerHTML="<div class='card'>データの読み込みに失敗したよ。ネット接続を確認して再読み込みしてね。</div>";});

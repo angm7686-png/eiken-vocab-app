@@ -1,4 +1,4 @@
-const CACHE = "vocab-pwa-v5";
+const CACHE = "vocab-pwa-v6";
 const ASSETS = ["./", "./index.html", "./data.json", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png"];
 self.addEventListener("install", e => {
@@ -9,6 +9,9 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
+  // ランキングAPI等の関数呼び出しとPOSTはキャッシュしない (古い順位や登録失敗を防ぐ)
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.pathname.startsWith("/.netlify/")) return;
   e.respondWith(fetch(e.request).then(res => {
     const copy = res.clone();
     caches.open(CACHE).then(c => c.put(e.request, copy));
