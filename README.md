@@ -89,3 +89,12 @@ Muse版の「ペンで書いたら自動でスペル判定」はサーバー側�
 - デバイス間同期: 同期コード方式（`netlify/functions/sync.mjs`、Blobsストア
   `lexa-sync`）。POST {data}→{code} / GET ?code=→{data,updatedAt} /
   PUT {code,data}→{code,updatedAt}。Space版も同じAPIを使う。
+
+## v1.3 の変更（全部盛り）
+
+- 全体を深いネイビーの常時ダーク基調に変更（単語帳の紙面だけ真っ白のまま）。
+  manifest / theme-color も #070d1a に統一。
+- 正解バースト、揺れる連続正解の炎（5連続で金色）、結果・制覇画面の紙吹雪と
+  トロフィー、画面遷移・ボタンの押し心地を強化。prefers-reduced-motion 対応。
+- ランキングは金銀銅の大きな表彰台（浮かぶ王冠・光のスイープ・登場アニメーション）、
+  自分の行の発光、順位変動チップ（▲◯位アップ！）を追加。
