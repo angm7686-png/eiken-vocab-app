@@ -316,13 +316,14 @@ nav.bottom svg{width:21px;height:21px}
 </head>
 <body>
 <div class="topbar"><div class="topbar-in">
- <div class="brand"><span class="lexa-mark">L<i>.</i></span><span><span class="lexa-word">LEXA</span><br><span class="lexa-sub">書いて覚える英単語</span></span></div>
+ <div class="brand"><span class="lexa-mark">L<i>.</i></span><span><span class="lexa-word">LEXA</span><br><span class="lexa-sub">書いて覚える英単語 <span id="appVersion"></span></span></span></div>
  <span class="brand-pill">✎ 手書き・赤シート・ランキング</span>
  <div class="tabs" id="tabs"></div>
 </div></div>
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
+const APP_VERSION="v1.0";
 "use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DECKS={eiken2:{name:"英検2級",levels:{1:"頻出",2:"標準",3:"発展",4:"熟語"}},school:{name:"学校 DataBase 1700",levels:{1:"Level 1",2:"Level 2",3:"Level 3",4:"Level 4",5:"Level 5",6:"Level 6"}}};
@@ -786,5 +787,6 @@ fetch("./data.json").then(r=>r.json()).then(d=>{DATA=d;render();})
  .catch(()=>{$("#app").innerHTML="<div class='card'>データの読み込みに失敗したよ。ネット接続を確認して再読み込みしてね。</div>";});
 if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
+<script>document.getElementById("appVersion").textContent=APP_VERSION;</script>
 </body>
 </html>
