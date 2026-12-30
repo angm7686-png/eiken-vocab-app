@@ -1011,6 +1011,44 @@ canvas#ink{height:clamp(200px,34dvh,320px)}
  .fb .word{font-size:29px}
  .thorough-banner{flex-wrap:wrap;gap:4px 12px;font-size:13.5px}
 }
+
+/* ===== v1.9.1 答え合わせパネルの崩れ修正 ===== */
+/* パネル背景はテーマ追従（明るい固定背景に白文字になる事故を防ぐ） */
+.fb{color:var(--ink);padding:16px 18px;margin-top:12px;gap:4px}
+.fb.self{background:var(--surface2);border:1px solid var(--line);box-shadow:none}
+.fb .verdict{font-size:20px;color:var(--ink)}
+.fb .word{display:flex;align-items:center;gap:10px;font-size:34px;line-height:1.2;color:var(--ink)}
+.fb .phon{font-size:15px;color:var(--muted)}
+.fb .senses{font-size:15.5px;line-height:1.5}
+.fb .ex{font-size:16px;line-height:1.5;color:var(--ink)}
+.fb .ex-ja{font-size:14.5px;color:var(--muted)}
+.fb .muted{color:var(--muted)}
+/* 音声ボタン: 単語の大きい文字を継承させず小さな丸ボタンに */
+.fb .speak-mini{flex:none;width:40px;height:40px;min-height:40px;padding:0;
+ display:inline-flex;align-items:center;justify-content:center;
+ font-size:18px;line-height:1;border-radius:50%}
+/* 自己判定/次へボタン行: パネル色になじませ下部に張り付く */
+.fb .q-actions{background:inherit;margin-top:8px;padding:6px 0 0}
+.fb .q-actions button{min-height:52px;font-size:16px}
+/* 答え合わせ後: 手書きを小さくし、切替・操作行を畳んで1画面に収める */
+canvas#ink{transition:height .25s ease}
+.qcard.revealed canvas#ink{height:clamp(96px,17dvh,160px)}
+.qcard.revealed .mode-toggle,.qcard.revealed .q-note,
+.qcard.revealed .ink-actions,.qcard.revealed .spell-row{display:none}
+.qcard.revealed .big-ja{font-size:23px;margin:4px 0 0}
+.qcard.revealed .big{font-size:38px;margin:4px 0 0}
+.qcard.revealed .choices{gap:7px;margin-top:10px}
+.qcard.revealed .choice{min-height:46px;padding:10px 14px;font-size:15.5px}
+@media(max-width:640px){
+ .fb{padding:14px 15px}
+ .fb .word{font-size:28px}
+ .fb .speak-mini{width:38px;height:38px;min-height:38px;font-size:17px}
+ .fb .senses{font-size:15px}
+ .fb .ex{font-size:15.5px}
+ .qcard.revealed canvas#ink{height:clamp(84px,15dvh,128px)}
+ .qcard.revealed .big-ja{font-size:21px}
+ .qcard.revealed .big{font-size:30px}
+}
 </style>
 </head>
 <body>
@@ -1023,7 +1061,7 @@ canvas#ink{height:clamp(200px,34dvh,320px)}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.9.0";
+const APP_VERSION="v1.9.1";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
@@ -1423,12 +1461,12 @@ function sessionView(){ const w=session.queue[session.i];
      <button class="${store.inputMode==="hand"?"on":""}" onclick="store.inputMode='hand';save();render()">✏️ 手書き</button></div></div>
     ${store.inputMode==="hand"
      ? `<canvas id="ink" width="1200" height="600"></canvas>
-        <div class="row q-actions"><button class="ghost" onclick="clearInk()">消す</button>
+        <div class="row q-actions ink-actions"><button class="ghost" onclick="clearInk()">消す</button>
         <button class="ghost" onclick="undoInk()">一画戻す</button>
         <button class="primary grow" onclick="revealSelf()">答え合わせ</button></div>
         <div id="selfAns"></div>
         <p class="muted q-note">書いた線はそのまま残るよ（文字変換なし）。答えと見比べて自分で判定してね。</p>`
-     : `<div class="row q-actions"><input id="spell" class="spell-input" type="text" autocomplete="off" autocapitalize="off" placeholder="スペルを入力" onkeydown="if(event.key==='Enter')answerSpell()">
+     : `<div class="row q-actions spell-row"><input id="spell" class="spell-input" type="text" autocomplete="off" autocapitalize="off" placeholder="スペルを入力" onkeydown="if(event.key==='Enter')answerSpell()">
         <button class="primary" style="padding:14px 26px" onclick="answerSpell()">答え合わせ</button></div>`}`; }
   const th=session.thorough;
   const thBanner=th?`<div class="thorough-banner"><span>🎯 徹底モード ${th.round}周目</span>
@@ -1455,13 +1493,14 @@ function streakChipHtml(suffix){ const n=session.streak||0; if(n<2)return "";
   return `<span class="streak-chip${n>=5?" hot":""}"><span class="flame">🔥</span> ${n}${suffix||"連続"}</span>`; }
 function feedbackHtml(w,ok,extra){ return `<div class="fb ${ok?"ok feedback-pop":"ng gentle-shake"}">${ok?burstHtml():""}
   <div class="verdict">${ok?"⭕ 正解":"❌ おしい"}${ok?streakChipHtml("連続正解"):""} ${extra||""}</div>
-  <div class="word">${esc(w.word)} <button class="ghost" onclick="speak('${esc(w.answer||w.word)}')">🔊</button></div>
+  <div class="word">${esc(w.word)} <button class="ghost speak-mini" aria-label="発音を聞く" onclick="speak('${esc(w.answer||w.word)}')">🔊</button></div>
   <div class="phon">${esc(w.phonetic||"")} ${esc(w.syllables||"")}</div>
   <div class="senses">${(w.senses||[w.meaning]).map((s,i)=>`${i+1}. ${esc(s)}`).join("<br>")}</div>
   ${(w.derivatives||[]).length?`<div class="muted">派生語: ${w.derivatives.map(d=>`${esc(d.word)}（${esc(d.pos)} ${esc(d.meaning)}）`).join("、")}</div>`:""}
   <div class="ex">${highlightEx(w)}</div><div class="ex-ja">${esc(w.bookExampleJa||w.exampleJa||"")}</div>
   <div class="q-actions"><button class="primary" style="padding:13px 30px" onclick="nextQ()">次の問題へ</button></div></div>`; }
-function feedback(w,ok,extra){ $("#fb").innerHTML=feedbackHtml(w,ok,extra);
+function feedback(w,ok,extra){ const qc=document.querySelector(".qcard"); if(qc)qc.classList.add("revealed");
+  $("#fb").innerHTML=feedbackHtml(w,ok,extra);
   $("#fb").scrollIntoView({behavior:"smooth",block:"nearest"}); }
 function answerChoice(ok,btn){ const w=session.queue[session.i]; btn.classList.add(ok?"ok":"ng");
   document.querySelectorAll(".choice").forEach(b=>b.disabled=true); record(w,ok,session.deck); session.streak=ok?(session.streak||0)+1:0;
@@ -1470,8 +1509,9 @@ function answerSpell(){ const w=session.queue[session.i],v=$("#spell").value.tri
   const ok=v===(w.answer||w.word).toLowerCase(); record(w,ok,session.deck); session.streak=ok?(session.streak||0)+1:0; session.results.push({w,ok}); if(ok&&session.thorough&&!session.thorough.cleared.includes(w.id))session.thorough.cleared.push(w.id);
   feedback(w,ok,ok?"":`<span class="muted" style="font-size:15px">あなたの答え: ${esc(v||"（空欄）")}</span>`); }
 function revealSelf(){ const w=session.queue[session.i];
-  $("#selfAns").innerHTML=`<div class="fb ok" style="background:#f4f8ff;border-color:#bfd3f7">
-   <div class="word">${esc(w.word)} <button class="ghost" onclick="speak('${esc(w.answer||w.word)}')">🔊</button></div>
+  const qc=document.querySelector(".qcard"); if(qc)qc.classList.add("revealed");
+  $("#selfAns").innerHTML=`<div class="fb self">
+   <div class="word">${esc(w.word)} <button class="ghost speak-mini" aria-label="発音を聞く" onclick="speak('${esc(w.answer||w.word)}')">🔊</button></div>
    <div class="phon">${esc(w.phonetic||"")} ${esc(w.syllables||"")}</div>
    <div class="senses">${(w.senses||[w.meaning]).map((s,i)=>`${i+1}. ${esc(s)}`).join("<br>")}</div>
    <div class="ex">${highlightEx(w)}</div><div class="ex-ja">${esc(w.bookExampleJa||w.exampleJa||"")}</div>
