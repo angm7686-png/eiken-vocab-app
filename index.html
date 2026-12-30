@@ -911,6 +911,12 @@ details.usage summary{font-size:18px;padding:4px 0}
 .hero-today .hero-today-sub{color:#c6d3ea;font-size:19px}
 .home-hero .overall{margin:12px 0 5px}
 .home-hero .cta{margin-top:14px}
+.start-level{margin-top:14px}
+.start-level .sl-lab{display:block;font-size:13px;font-weight:900;color:#c6d3ea;margin-bottom:7px}
+.sl-chips{display:flex;gap:7px;flex-wrap:wrap}
+.sl-chip{min-height:44px;padding:9px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
+ background:rgba(255,255,255,.10);color:#e8effc;font-size:14.5px;font-weight:900;white-space:nowrap;cursor:pointer}
+.sl-chip.on{background:#fff;color:#17233f;border-color:#fff}
 .home-summary{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;
  background:var(--card);border:1px solid var(--line);border-radius:18px;
  padding:12px 18px;font-size:16px;font-weight:900;color:var(--ink);
@@ -1320,7 +1326,7 @@ html[data-theme="light"] .menu-card{color:#fff;border-color:rgba(23,35,63,.18)}
 <div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v2.1.0";
+const APP_VERSION="v2.1.1";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
@@ -1477,12 +1483,23 @@ function stats(){ const ws=words(); let learned=0,due=0,weak=0,correct=0,wrong=0
   for(const w of ws){const p=prog(w); if(p){learned++; correct+=p.correct; wrong+=p.wrong;
     if(p.due<=now())due++; if(p.wrong>p.correct)weak++; if(p.box>=3)settled++;}}
   const acc=(correct+wrong)?Math.round(correct/(correct+wrong)*100):null;
-  const todayNew=ws.filter(w=>!prog(w)).slice(0,11).length;
+  const todayNew=freshWords().slice(0,11).length;
   return {total:ws.length,learned,due,weak,newCount:ws.length-learned,acc,settled,todayNew,answered:correct+wrong}; }
 function speak(text,rate){ rate=rate||1; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=rate; speechSynthesis.speak(u);}catch(e){} }
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startLevel(){ const p=profile(),v=p.startLevel&&p.startLevel[store.deck];
+  return (v&&DECKS[store.deck].levels[v])?+v:0; }
+function setStartLevel(lv){ const p=profile(); if(!p.startLevel)p.startLevel={};
+  if(lv)p.startLevel[store.deck]=lv; else delete p.startLevel[store.deck]; save(); render(); }
+function freshWords(){ const ws=words().filter(w=>!prog(w)),lv=startLevel(); if(!lv)return ws;
+  const order=Object.keys(DECKS[store.deck].levels).map(Number);
+  const rot=[...order.filter(l=>l>=lv),...order.filter(l=>l<lv)];
+  return rot.flatMap(l=>ws.filter(w=>w.level===l)); }
+function startLevelHtml(){ const lv=startLevel();
+  const btn=(v,label)=>`<button class="sl-chip ${lv===v?"on":""}" onclick="setStartLevel(${v})">${label}</button>`;
+  return `<div class="start-level"><span class="sl-lab">新規の開始位置</span><div class="sl-chips">${btn(0,"順番どおり")}${Object.entries(DECKS[store.deck].levels).map(([k,name])=>btn(+k,name)).join("")}</div></div>`; }
 function pickQueue(n,mode){ const ws=words(), due=ws.filter(w=>{const p=prog(w);return p&&p.due<=now();});
-  const fresh=ws.filter(w=>!prog(w)); let q=[];
+  const fresh=freshWords(); let q=[];
   if(mode==="review") q=shuffle(due).slice(0,n);
   else{ q=[...shuffle(due).slice(0,Math.ceil(n*.6)),...fresh.slice(0,n)]; q=[...new Map(q.map(w=>[w.id,w])).values()].slice(0,n);
     if(q.length<n) q=q.concat(shuffle(ws.filter(w=>!q.includes(w))).slice(0,n-q.length)); }
@@ -1533,9 +1550,10 @@ function home(){ const s=stats(),p=profile();
    ${deckPills()}
    <section class="hero home-hero">
     <div class="kicker">${DECKS[store.deck].name}${store.deck==="eiken2"?`・${esc(p.examDate)}（あと${days}日）`:""}</div>
-    <div class="hero-today">今日の新規${s.todayNew}件<span class="hero-today-sub">・復習${s.due?s.due+"件":"まだなし"}</span></div>
+    <div class="hero-today">今日の新規${s.todayNew}件${startLevel()?`<span class="hero-today-sub">（${DECKS[store.deck].levels[startLevel()]}から）</span>`:""}<span class="hero-today-sub">・復習${s.due?s.due+"件":"まだなし"}</span></div>
     <div class="overall"><i style="width:${pct}%"></i></div>
     <div class="overall-lab">全体の進み具合 ${s.learned} / ${s.total}件（${pct}%）</div>
+    ${startLevelHtml()}
     <div class="cta">
      <button class="primary" onclick="startCourse(8)">▶ 3分コースをはじめる</button>
      <button class="sub" onclick="startCourse(25)">10分コース</button>
