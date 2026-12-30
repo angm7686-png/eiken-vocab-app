@@ -1049,6 +1049,40 @@ canvas#ink{transition:height .25s ease}
  .qcard.revealed .big-ja{font-size:21px}
  .qcard.revealed .big{font-size:30px}
 }
+
+/* ===== v1.9.2 記録: 要約＋詳細折りたたみ ===== */
+.record-summary{background:var(--card);border:1px solid var(--line);border-radius:22px;
+ padding:18px 20px;box-shadow:var(--shadow-card);color:var(--ink)}
+.record-summary .rs-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.record-summary .rs-lv{font-size:24px;font-weight:900;line-height:1.3}
+.record-summary .rs-badge{flex:none;color:var(--muted);font-weight:800;font-size:14px;white-space:nowrap}
+.record-summary .rs-sub{color:var(--muted);font-size:13px;font-weight:700;margin-top:2px}
+.record-summary .mbar{margin:10px 0 14px}
+.rs-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rs-stats .rs{background:var(--surface2);border-radius:14px;padding:10px 6px;text-align:center;min-width:0}
+.rs-stats .lab{color:var(--muted);font-size:12px;font-weight:800;white-space:nowrap}
+.rs-stats .val{font-size:22px;font-weight:900;line-height:1.35;white-space:nowrap}
+.rs-stats .val small{font-size:12px;color:var(--muted);font-weight:700}
+.record-summary .story-open{width:100%;margin-top:14px;min-height:48px}
+.record-details{margin-top:14px}
+.record-details>summary{display:flex;align-items:center;justify-content:center;gap:8px;
+ min-height:52px;padding:12px 18px;cursor:pointer;list-style:none;
+ background:var(--card);border:1px solid var(--line);border-radius:18px;
+ box-shadow:var(--shadow-card);color:var(--ink);font-size:16px;font-weight:900}
+.record-details>summary::-webkit-details-marker{display:none}
+.record-details .rd-chev{color:var(--muted);font-weight:900;transition:transform .15s}
+.record-details[open ] .rd-chev{transform:rotate(90deg)}
+.record-details .rd-close{display:none}
+.record-details[open ] .rd-open{display:none}
+.record-details[open ] .rd-close{display:inline}
+.record-details .section-title:first-of-type{margin-top:20px}
+@media(max-width:640px){
+ .record-summary{padding:16px}
+ .record-summary .rs-lv{font-size:21px}
+ .rs-stats{grid-template-columns:repeat(2,1fr)}
+ .rs-stats .val{font-size:21px}
+ .record-details>summary{min-height:52px;font-size:15.5px}
+}
 </style>
 </head>
 <body>
@@ -1061,7 +1095,7 @@ canvas#ink{transition:height .25s ease}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.9.1";
+const APP_VERSION="v1.9.2";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
@@ -1296,31 +1330,51 @@ function recentDaysHtml(){const g=game(),today=dayKey(),rows=[];
         <span>${d.answered||0}問 <span class="rsub">正解${d.correct||0}問${d.newLearned?`・新規${d.newLearned}件`:""}</span></span></div>`);
     else rows.push(`<div class="recent-row"><span>${label}</span><span class="rsub">記録なし</span></div>`);}
   return rows.join(""); }
-function recordView(){ const s=stats(),st=streakInfo(),wk=weekStats();
+let recordDetailsOpen=false;
+function recordView(){ const s=stats(),st=streakInfo(),wk=weekStats(),pi=pointsInfo();
+  const badgeCount=BADGES.filter(b=>game().badges[b.id]).length;
+  const ms=missionState(),doneCount=ms.filter(m=>m.done).length;
   const six=[["学習済み",s.learned,`<small>/${s.total}件</small>`],
     ["定着してきた",s.settled,"<small>件</small>"],
     ["正答率",s.acc===null?"—":s.acc+"%",""],
     ["答えた問題",s.answered,"<small>問</small>"],
     ["連続記録",st.streak,"<small>日</small>"],
     ["累計学習日",st.totalDays,"<small>日</small>"]];
-  return `<div class="record-wrap">${pageHead("📊 記録","レベル・称号・バッジと、これまでの学習の記録だよ。")}
-   ${levelCardHtml()}
-   <div class="section-title">📈 これまでの数字</div>
-   <div class="panel" style="padding:6px 10px"><div class="stat-six">
-    ${six.map(([lab,val,unit])=>`<div class="s6"><div class="lab">${lab}</div><div class="val">${val}${unit}</div></div>`).join("")}
-   </div></div>
-   <div class="section-title">🔥 連続とミッション</div>
-   <div class="record-grid">${streakCardHtml()}${missionCardHtml()}</div>
-   <div class="section-title">🏅 バッジ</div>
-   <div class="panel">${badgeGridHtml()}</div>
-   <div class="section-title">🎯 進み具合と苦手</div>
-   <div class="record-grid">
-   <div class="panel"><h3>レベル別の進み具合（${DECKS[store.deck].name}）</h3>${levelBars()}</div>
-   <div class="panel"><h3>苦手な単語</h3>${weakList()}</div>
+  const summary=[["学んだ",s.learned,`<small>/${s.total}件</small>`],
+    ["正答率",s.acc===null?"—":s.acc+"%",""],
+    ["🔥 連続",st.streak,"<small>日</small>"],
+    ["🎯 ミッション",doneCount,"<small>/3</small>"]];
+  return `<div class="record-wrap">${pageHead("📊 記録","まずは要約だけ。詳しくは下の「詳細を表示」から。")}
+   <div class="record-summary">
+    <div class="rs-top"><span class="rs-lv">⭐ Lv.${pi.lv} ${pi.title}</span>
+     <span class="rs-badge">🏅 バッジ ${badgeCount} / ${BADGES.length}</span></div>
+    <div class="rs-sub">${pi.points.toLocaleString()}pt${pi.nextTitle?`・次の称号「${pi.nextTitle}」まであと${pi.toNext.toLocaleString()}pt`:"・最高称号！"}</div>
+    <div class="mbar"><i style="width:${pi.progress}%"></i></div>
+    <div class="rs-stats">
+     ${summary.map(([lab,val,unit])=>`<div class="rs"><div class="lab">${lab}</div><div class="val">${val}${unit}</div></div>`).join("")}
+    </div>
+    <button class="primary story-open" onclick="openStory('home')">📸 ストーリー画像を作る</button>
    </div>
-   <div class="section-title">🗓️ 最近の記録</div>
-   <div class="panel">${recentDaysHtml()}
-   </div>
+   <details class="record-details" ${recordDetailsOpen?"open":""}
+    ontoggle="recordDetailsOpen=this.open">
+    <summary><span class="rd-open">詳細を表示</span><span class="rd-close">詳細を閉じる</span><span class="rd-chev">›</span></summary>
+    <div class="section-title">📈 これまでの数字</div>
+    <div class="panel" style="padding:6px 10px"><div class="stat-six">
+     ${six.map(([lab,val,unit])=>`<div class="s6"><div class="lab">${lab}</div><div class="val">${val}${unit}</div></div>`).join("")}
+    </div></div>
+    <div class="section-title">🔥 連続とミッション</div>
+    <div class="record-grid">${streakCardHtml()}${missionCardHtml()}</div>
+    <div class="section-title">🏅 バッジ</div>
+    <div class="panel">${badgeGridHtml()}</div>
+    <div class="section-title">🎯 進み具合と苦手</div>
+    <div class="record-grid">
+    <div class="panel"><h3>レベル別の進み具合（${DECKS[store.deck].name}）</h3>${levelBars()}</div>
+    <div class="panel"><h3>苦手な単語</h3>${weakList()}</div>
+    </div>
+    <div class="section-title">🗓️ 最近の記録</div>
+    <div class="panel">${recentDaysHtml()}
+    </div>
+   </details>
   </div>`; }
 let openSetting={};
 function setRow(id,name,desc,val,body,forceOpen){
