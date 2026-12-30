@@ -1207,9 +1207,71 @@ canvas#ink{transition:height .25s ease}
  .theme-toggle{border-color:transparent;background:transparent;box-shadow:none}
  .progress-row{top:56px}
 }
+
+/* ===== v2.0.0 上部バーを本文カードの中へ ===== */
+/* ロゴ＋LEXA＋バージョン＋デッキ切替＋テーマ切替を、別バーとして
+   浮かせず本文の一番上のカード内（ホームのヒーロー等）の最上段に収める。
+   render() が .topbar 要素を一番上のカードへ移す（placeTopbar）。 */
+main{padding-top:calc(12px + env(safe-area-inset-top))}
+.topbar{position:static;background:transparent;backdrop-filter:none;
+ padding:0 0 12px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.topbar-in{max-width:none;width:100%;flex-wrap:wrap!important;align-items:center;gap:10px 14px}
+.brand{margin-right:auto}
+.top-deck{display:block;flex:1;min-width:0}
+.top-deck .deck-pills{display:flex;margin:0 auto;max-width:520px;width:100%}
+.top-deck .deck-pills button{min-height:42px;padding:8px 10px;font-size:14.5px;white-space:nowrap}
+.brand-pill,.lexa-tagline,.tabs{display:none!important}
+.lexa-sub{display:inline!important}
+#appVersion{display:inline!important}
+.theme-toggle{flex:none;border-color:transparent;background:transparent;box-shadow:none}
+/* ページ内のデッキ切替はヘッダー内と重複するので消す（設定・使い方だけ残す） */
+main .deck-pills{display:none!important}
+main .settings-wrap .deck-pills,main .guide-wrap .deck-pills{display:flex!important}
+main .topbar .deck-pills{display:flex!important}
+/* 見出しだけのページは見出し自体をカードにして、その中に収める */
+.page-head.has-topbar{background:var(--card);border:1px solid var(--line);
+ border-radius:24px;padding:16px 20px 18px;box-shadow:var(--shadow-card);margin-top:0}
+.page-head.has-topbar h2{margin-top:2px}
+/* サブページ見出しカードの中では、ヘッダーを最上段の1行にする */
+.sub-head{position:static}
+.sub-head.has-topbar{flex-wrap:wrap;margin-top:0}
+.sub-head .topbar{flex:1 1 100%;order:-1;margin-bottom:12px;padding-bottom:10px}
+/* ヒーロー（濃紺）の中では文字・ボタンを白系に */
+.hero .topbar{border-bottom-color:rgba(255,255,255,.16)}
+.hero .lexa-word{color:#fff}
+.hero .lexa-sub{color:#a9bce0}
+.hero .theme-toggle{color:#fff}
+html[data-theme="light"] .topbar .theme-toggle{background:transparent;color:var(--ink)}
+html[data-theme="light"] .hero .theme-toggle{background:transparent;color:#fff}
+.hero .top-deck .deck-pills button{background:rgba(255,255,255,.10);
+ border-color:rgba(255,255,255,.28);color:#c6d3ea}
+.hero .top-deck .deck-pills button.on{background:#eef3fb;color:#0b1428}
+.progress-row{top:8px}
+@media(max-width:640px){
+ main{padding-top:calc(10px + env(safe-area-inset-top))}
+ .topbar{padding-bottom:10px;margin-bottom:12px}
+ .topbar-in{gap:8px}
+ .brand{gap:8px;min-width:0}
+ .lexa-mark{width:28px;height:28px}
+ .lexa-word{font-size:16px}
+ .lexa-sub{font-size:10px}
+ /* スマホは1行目ロゴ＋テーマ、2行目デッキ切替を横いっぱいに */
+ .top-deck{order:3;flex:1 1 100%}
+ .top-deck .deck-pills{max-width:none}
+ .top-deck .deck-pills button{min-height:44px;font-size:14px;padding:8px 6px}
+ .theme-toggle{width:38px;height:38px;min-height:38px;padding:0;
+  border-radius:999px;font-size:0;gap:0;justify-content:center}
+ .theme-toggle .ic-wrap{margin:0}
+ .page-head.has-topbar{padding:14px 16px 16px;border-radius:20px}
+}
+@media(min-width:641px){
+ .lexa-mark{width:32px;height:32px}
+ .theme-toggle{min-height:40px;padding:7px 12px;font-size:12.5px}
+}
 </style>
 </head>
 <body>
+<main id="app">
 <div class="topbar"><div class="topbar-in">
  <div class="brand"><span class="lexa-mark" aria-hidden="true"><svg viewBox="0 0 48 48" role="img" aria-label="LEXA"><defs><linearGradient id="lxTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2c52"/><stop offset="1" stop-color="#0a1226"/></linearGradient><linearGradient id="lxTeal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e9f8a"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset="1" stop-color="#5eead4"/></linearGradient><linearGradient id="lxCoral" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#e8502f"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#lxTile)"/><path d="M8 40 L40 8" stroke="rgba(94,234,212,.28)" stroke-width="1.4"/><path d="M14 42 L44 12" stroke="rgba(255,122,89,.30)" stroke-width="1.4"/><path d="M15 9 L20.5 12.5 L20.5 33 L15 36.5 Z" fill="#0b7c6c"/><path d="M20.5 12.5 L26 9 L26 36.5 L20.5 33 Z" fill="url(#lxTeal)"/><path d="M15 36.5 L38 36.5 L38 41 L15 41 Z" fill="url(#lxCoral)"/><path d="M15 36.5 L20.5 33 L38 33 L38 36.5 Z" fill="#ff8a6b" opacity=".85"/><rect x="33.5" y="26.5" width="5.5" height="5.5" rx="1" fill="#ff6a4d"/></svg></span><span class="brand-text"><span class="lexa-word">LEXA</span><br><span class="lexa-sub"><span class="lexa-tagline">書いて覚える英単語 </span><span id="appVersion"></span></span></span></div>
  <div class="top-deck" id="topDeck"></div>
@@ -1217,10 +1279,10 @@ canvas#ink{transition:height .25s ease}
  <button id="themeToggle" class="theme-toggle" type="button" aria-label="白基調と黒基調を切り替える"></button>
  <div class="tabs" id="tabs"></div>
 </div></div>
-<main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
+<div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.9.9";
+const APP_VERSION="v2.0.0";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
@@ -1644,7 +1706,7 @@ function changeExamDate(){ const v=prompt("受験日を入れてね（例 2027-0
   if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v.trim())){profile().examDate=v.trim();save();render();} }
 function guideCardHtml(){ return `<div class="guide-card">
   <h2>はじめまして！使い方は3ステップだけ</h2>
-  <p class="muted" style="margin:0">1. デッキを選ぶ（下のボタン。あとから切替OK）<br>
+  <p class="muted" style="margin:0">1. デッキを選ぶ（上のボタン。あとから切替OK）<br>
   2. 「3分コース」を押す（8問だけ）<br>
   3. 書いて答え合わせ（スマホはキーボード、iPadはペン。間違えた単語は復習で戻る）</p>
   <p class="muted" style="font-size:13px">カード・単語帳・テストは「学ぶ」、ランキングや対戦は「競う」、詳しい使い方は「設定」にあるよ。</p>
@@ -3063,7 +3125,18 @@ function setupBook(){ const book=$("#book"),vp=$("#bookVp"); if(!book)return;
   vp.addEventListener("touchend",()=>{pinch=null;});
   vp.addEventListener("dblclick",()=>{ bookState.zoom=bookState.zoom>1?1:1.8;
     if(bookState.zoom===1){bookState.panX=0;bookState.panY=0;} applyBookTransform(); render(); }); }
-function render(){ nav(); const tb=document.querySelector(".topbar"); if(tb)document.documentElement.style.setProperty("--topbar-h",tb.offsetHeight+"px");
+/* 上部バー（ロゴ＋デッキ切替＋テーマ切替）を本文の一番上のカード内へ移す。
+   問題画面では隠す（body.in-session）ので本文先頭に置くだけ。 */
+function placeTopbar(){
+ const tb=document.querySelector(".topbar"); if(!tb)return;
+ const app=$("#app");
+ const host=view==="session"?null:app.querySelector(
+  ".guide-card,.home-hero,.page-head,.sub-head,.record-summary,.guide-step,.card,.panel,.rank-hero");
+ if(host){ host.classList.add("has-topbar"); host.insertBefore(tb,host.firstChild); }
+ else app.insertBefore(tb,app.firstChild);
+}
+function render(){ nav();
+  const tb=document.querySelector(".topbar"); if(tb)tb.remove();
   document.body.classList.toggle("in-session",view==="session");
   $("#app").innerHTML=`<div class="view-in">${view==="home"?home():view==="learn"?learnView():
     view==="compete"?competeView():view==="record"?recordView():view==="settings"?settingsView():
@@ -3071,14 +3144,16 @@ function render(){ nav(); const tb=document.querySelector(".topbar"); if(tb)docu
     view==="battle"?battlePage():view==="pair"?pairPage():
     view==="session"?sessionView():view==="cards"?cardsView():
     view==="book"?bookView():view==="thorough"?thoroughView():testView()}</div>`;
-  icify($("#app")); setupInk(); setupBook(); window.scrollTo(0,0); }
+  placeTopbar(); icify($("#app")); setupInk(); setupBook(); window.scrollTo(0,0); }
 let lastNarrow=window.matchMedia("(max-width:640px)").matches;
-addEventListener("resize",()=>{ const tb=document.querySelector(".topbar"); if(tb)document.documentElement.style.setProperty("--topbar-h",tb.offsetHeight+"px"); const n=window.matchMedia("(max-width:640px)").matches;
+addEventListener("resize",()=>{ const n=window.matchMedia("(max-width:640px)").matches;
   if(n!==lastNarrow){ lastNarrow=n;
     if(bookState.sheet){ bookState.sheetX=n?34:16; bookState.sheetY=n?0:3; }
     if(DATA&&view==="book")render(); } });
 fetch("./data.json").then(r=>r.json()).then(d=>{DATA=d;render();loadV16();})
- .catch(()=>{$("#app").innerHTML="<div class='card'>データの読み込みに失敗したよ。ネット接続を確認して再読み込みしてね。</div>";});
+ .catch(()=>{const tb=document.querySelector(".topbar"); if(tb)tb.remove();
+  $("#app").innerHTML="<div class='card'>データの読み込みに失敗したよ。ネット接続を確認して再読み込みしてね。</div>";
+  placeTopbar();});
 if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
 <script>document.getElementById("appVersion").textContent=APP_VERSION;</script>
