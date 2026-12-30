@@ -1268,6 +1268,44 @@ html[data-theme="light"] .hero .theme-toggle{background:transparent;color:#fff}
  .lexa-mark{width:32px;height:32px}
  .theme-toggle{min-height:40px;padding:7px 12px;font-size:12.5px}
 }
+
+/* ===== v2.0.3 学ぶ/競うメニューカードをかっこよく ===== */
+/* ホームのヒーロー（濃紺グラデーション）と世界観を揃え、カードごとに
+   色味・グラデーション・大きなアイコンタイルを付ける。白/黒両テーマ共通。 */
+.menu-card{position:relative;overflow:hidden;color:#fff;border:1px solid rgba(255,255,255,.14);
+ box-shadow:0 14px 34px -14px rgba(5,10,24,.65)}
+.menu-card::after{content:"";position:absolute;right:-70px;top:-70px;width:210px;height:210px;
+ border-radius:50%;background:radial-gradient(circle,var(--mc-glow,rgba(45,212,191,.35)),transparent 65%);
+ pointer-events:none}
+.menu-card>*{position:relative;z-index:1}
+.menu-card .mic{display:flex;align-items:center;justify-content:center;width:64px;height:64px;
+ border-radius:19px;font-size:34px;color:#fff;margin-bottom:16px;
+ background:linear-gradient(135deg,var(--mc-a),var(--mc-b));
+ box-shadow:0 10px 22px -8px var(--mc-glow,rgba(45,212,191,.6)),inset 0 1px 0 rgba(255,255,255,.35)}
+.menu-card b{color:#fff}
+.menu-card .menu-desc{color:rgba(226,236,252,.78)}
+.menu-card .go{color:var(--mc-acc);font-weight:900}
+.mc-cards{--mc-a:#2dd4bf;--mc-b:#0b7c6c;--mc-acc:#5eead4;--mc-glow:rgba(45,212,191,.45);
+ background:linear-gradient(135deg,#17233f 0%,#123a4a 55%,#0b4f46 135%)}
+.mc-book{--mc-a:#ff8a6b;--mc-b:#e8502f;--mc-acc:#ffb59d;--mc-glow:rgba(255,122,89,.45);
+ background:linear-gradient(135deg,#17233f 0%,#3a2138 55%,#6e2430 135%)}
+.mc-test{--mc-a:#7dd3fc;--mc-b:#2563eb;--mc-acc:#93c5fd;--mc-glow:rgba(96,165,250,.45);
+ background:linear-gradient(135deg,#17233f 0%,#1d2f5e 55%,#27408b 135%)}
+.mc-thorough{--mc-a:#fcd34d;--mc-b:#d97706;--mc-acc:#fcd34d;--mc-glow:rgba(242,193,78,.45);
+ background:linear-gradient(135deg,#17233f 0%,#3d2c1e 55%,#6b4416 135%)}
+.mc-rank{--mc-a:#fde68a;--mc-b:#b45309;--mc-acc:#fcd34d;--mc-glow:rgba(242,193,78,.5);
+ background:linear-gradient(135deg,#17233f 0%,#3a2c1a 55%,#7a5210 135%)}
+.mc-daily{--mc-a:#fb7185;--mc-b:#e11d48;--mc-acc:#fda4af;--mc-glow:rgba(251,113,133,.45);
+ background:linear-gradient(135deg,#17233f 0%,#3d1e3a 55%,#7a1e3d 135%)}
+.mc-battle{--mc-a:#c4b5fd;--mc-b:#7c3aed;--mc-acc:#c4b5fd;--mc-glow:rgba(167,139,250,.45);
+ background:linear-gradient(135deg,#17233f 0%,#2a2154 55%,#4c2a85 135%)}
+.mc-pair{--mc-a:#6ee7b7;--mc-b:#059669;--mc-acc:#6ee7b7;--mc-glow:rgba(52,211,153,.45);
+ background:linear-gradient(135deg,#17233f 0%,#123a3a 55%,#0b5c3f 135%)}
+html[data-theme="light"] .menu-card{color:#fff;border-color:rgba(23,35,63,.18)}
+@media(max-width:640px){
+ .menu-card .mic{width:52px;height:52px;border-radius:16px;font-size:28px;margin:0}
+ .menu-card::after{width:150px;height:150px;right:-50px;top:-50px}
+}
 </style>
 </head>
 <body>
@@ -1282,7 +1320,7 @@ html[data-theme="light"] .hero .theme-toggle{background:transparent;color:#fff}
 <div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v2.0.2";
+const APP_VERSION="v2.0.3";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
@@ -1561,17 +1599,17 @@ function countdownTodayHtml(){const info=countdownInfo(),cfg=info.cfg;
     <button class="ghost" onclick="go('settings')">設定を変更</button></div></div>`; }
 function learnView(){ return pageHead("📖 学ぶ",`いまのデッキは「${DECKS[store.deck].name}」。やりたいものを1つ選んでね。`)+deckPills()+
  `<div class="menu-grid">
-<button class="menu-card" onclick="go('cards')"><span class="mic">🃏</span><span class="menu-txt"><b>単語カード</b><span class="menu-desc">めくって覚える。まだ／わかったで仕分け。</span></span><span class="go"><span class="go-label">はじめる </span>›</span></button>
-   <button class="menu-card" onclick="go('book')"><span class="mic">📕</span><span class="menu-txt"><b>単語帳</b><span class="menu-desc">本物みたいな見開き＋赤シートで隠して覚える。</span></span><span class="go"><span class="go-label">開く </span>›</span></button>
-   <button class="menu-card" onclick="go('test')"><span class="mic">📝</span><span class="menu-txt"><b>単語テスト</b><span class="menu-desc">意味選択・書く・文の中で・リスニング。</span></span><span class="go"><span class="go-label">はじめる </span>›</span></button>
-   <button class="menu-card" onclick="go('thorough')"><span class="mic">🎯</span><span class="menu-txt"><b>テスト範囲徹底モード</b><span class="menu-desc">範囲を全部やって、ミスだけ繰り返して制覇。</span></span><span class="go"><span class="go-label">はじめる </span>›</span></button>
+<button class="menu-card mc-cards" onclick="go('cards')"><span class="mic">🃏</span><span class="menu-txt"><b>単語カード</b><span class="menu-desc">めくって覚える。まだ／わかったで仕分け。</span></span><span class="go"><span class="go-label">はじめる </span>›</span></button>
+   <button class="menu-card mc-book" onclick="go('book')"><span class="mic">📕</span><span class="menu-txt"><b>単語帳</b><span class="menu-desc">本物みたいな見開き＋赤シートで隠して覚える。</span></span><span class="go"><span class="go-label">開く </span>›</span></button>
+   <button class="menu-card mc-test" onclick="go('test')"><span class="mic">📝</span><span class="menu-txt"><b>単語テスト</b><span class="menu-desc">意味選択・書く・文の中で・リスニング。</span></span><span class="go"><span class="go-label">はじめる </span>›</span></button>
+   <button class="menu-card mc-thorough" onclick="go('thorough')"><span class="mic">🎯</span><span class="menu-txt"><b>テスト範囲徹底モード</b><span class="menu-desc">範囲を全部やって、ミスだけ繰り返して制覇。</span></span><span class="go"><span class="go-label">はじめる </span>›</span></button>
   </div>`; }
 function competeView(){ return pageHead("🏆 競う","友だちと競うものはここ。ランキング・対戦・ペアから選んでね。")+
  `<div class="menu-grid">
-<button class="menu-card" onclick="go('ranking')"><span class="mic">🏆</span><span class="menu-txt"><b>ランキング</b><span class="menu-desc">順位と今週のランキング。</span></span><span class="go"><span class="go-label">見る </span>›</span></button>
-   <button class="menu-card" onclick="go('daily')"><span class="mic">⚔️</span><span class="menu-txt"><b>今日の1対1対戦</b><span class="menu-desc">毎日自動マッチ、同じ10問。</span></span><span class="go"><span class="go-label">はじめる </span>›</span></button>
-   <button class="menu-card" onclick="go('battle')"><span class="mic">🤜</span><span class="menu-txt"><b>友だち対戦</b><span class="menu-desc">コードを送り合ってスコア比べ。</span></span><span class="go"><span class="go-label">はじめる </span>›</span></button>
-   <button class="menu-card" onclick="go('pair')"><span class="mic">🤝</span><span class="menu-txt"><b>ペア連続記録</b><span class="menu-desc">2人ともやった日だけ記録が伸びる。</span></span><span class="go"><span class="go-label">見る </span>›</span></button>
+<button class="menu-card mc-rank" onclick="go('ranking')"><span class="mic">🏆</span><span class="menu-txt"><b>ランキング</b><span class="menu-desc">順位と今週のランキング。</span></span><span class="go"><span class="go-label">見る </span>›</span></button>
+   <button class="menu-card mc-daily" onclick="go('daily')"><span class="mic">⚔️</span><span class="menu-txt"><b>今日の1対1対戦</b><span class="menu-desc">毎日自動マッチ、同じ10問。</span></span><span class="go"><span class="go-label">はじめる </span>›</span></button>
+   <button class="menu-card mc-battle" onclick="go('battle')"><span class="mic">🤜</span><span class="menu-txt"><b>友だち対戦</b><span class="menu-desc">コードを送り合ってスコア比べ。</span></span><span class="go"><span class="go-label">はじめる </span>›</span></button>
+   <button class="menu-card mc-pair" onclick="go('pair')"><span class="mic">🤝</span><span class="menu-txt"><b>ペア連続記録</b><span class="menu-desc">2人ともやった日だけ記録が伸びる。</span></span><span class="go"><span class="go-label">見る </span>›</span></button>
   </div>`; }
 function rankingPage(){ return subHead("compete","競う","🏆 ランキング","順位と今週のランキング")+rankingView(); }
 function dailyPage(){ return subHead("compete","競う","⚔️ 今日の1対1対戦","毎日自動マッチ・同じ10問")+`<div style="max-width:860px;margin:0 auto">${dailyCardHtml()}</div>`; }
