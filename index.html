@@ -1187,6 +1187,26 @@ canvas#ink{transition:height .25s ease}
  main .settings-wrap .deck-pills{display:flex}
  .progress-row{top:64px}
 }
+
+/* ===== v1.9.9 上部バーを本文と一体に ===== */
+/* 丸いカード状のバーが本文と離れた別要素に見えるので、枠・影・背景を
+   なくして背景に溶け込ませ、左右端を本文カードと揃え、上下の隙間を詰める。
+   stickyの背景だけはスクロール時に文字が透けないよう残す。 */
+.topbar{border-bottom:none;box-shadow:none}
+.topbar-in{background:transparent!important;border:none!important;
+ box-shadow:none!important;border-radius:0;padding:0!important}
+@media(max-width:640px){
+ .topbar{padding:calc(4px + env(safe-area-inset-top)) 14px 2px}
+ main{padding-top:4px}
+ .theme-toggle{border-color:transparent;background:transparent;box-shadow:none}
+ .progress-row{top:50px}
+}
+@media(min-width:641px){
+ .topbar{padding:calc(6px + env(safe-area-inset-top)) 16px 2px}
+ main{padding-top:4px}
+ .theme-toggle{border-color:transparent;background:transparent;box-shadow:none}
+ .progress-row{top:56px}
+}
 </style>
 </head>
 <body>
@@ -1200,7 +1220,7 @@ canvas#ink{transition:height .25s ease}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.9.8";
+const APP_VERSION="v1.9.9";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
