@@ -901,8 +901,38 @@ details.usage summary{font-size:18px;padding:4px 0}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.8.0";
+const APP_VERSION="v1.8.1";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
+/* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
+   空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
+const API_BASE_GAS="https://script.google.com/macros/s/AKfycbwIBiJVr7cmAfOw9YPUyiNCK8SZsCPPDP5lQhI8Ymu_OlOBlKW0n_F1-xyjJVdD0upD/exec";
+/* API共通呼び出し。GAS設定時は action 分岐 + text/plain POST、未設定時はNetlify。 */
+const GAS_ACTIONS={ranking:{POST:"ranking_submit"},sync:{POST:"sync_create",PUT:"sync_update"},
+ battle:{POST:"battle_create",PUT:"battle_join"},
+ pair:{POST:"pair_invite"},daily:{POST:"daily_join",PUT:"daily_submit"}};
+async function apiCall(fn,method,body,query){
+  if(API_BASE_GAS){
+    let url=API_BASE_GAS,opts;
+    if(method==="GET"){url+="?action="+fn+(query?query.replace(/^\?/,"&"):"");opts={method:"GET"};}
+    else{
+      let action=(GAS_ACTIONS[fn]||{})[method];
+      if(fn==="pair"&&method==="PUT")action="pair_"+((body&&body.action)||"report");
+      opts={method:"POST",headers:{"content-type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({...body,action})};
+    }
+    const r=await fetch(url,opts);
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||d.error)throw new Error(d.error||("通信エラー "+r.status));
+    return d;
+  }
+  const r=await fetch(API_BASE+"/"+fn+(query||""),{method,
+    headers:body?{"content-type":"application/json"}:undefined,
+    body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||("通信エラー "+r.status));
+  return d;
+}
+
 /* 白基調/黒基調 切替 */
 function applyTheme(t){
  document.documentElement.dataset.theme=t;
@@ -1846,13 +1876,7 @@ function resetV16(){pairState={status:"idle",data:null,error:"",busy:false,confi
   dailyQuiz=null;countdownEditing=false;countdownDraft=null;
   clearTimeout(pairTimer);clearTimeout(dailyTimer);}
 function v16Name(){return battleName();}
-async function v16Fetch(fn,method,body,query){
-  const r=await fetch(API_BASE+"/"+fn+(query||""),{method,
-    headers:body?{"content-type":"application/json"}:undefined,
-    body:body?JSON.stringify(body):undefined});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||("通信エラー "+r.status));
-  return d;}
+async function v16Fetch(fn,method,body,query){return apiCall(fn,method,body,query);}
 function loadV16(){if(!DATA)return;loadPair();loadDaily();}
 function schedulePairPoll(){clearTimeout(pairTimer);
   const d=pairState.data;
@@ -2181,9 +2205,7 @@ function myScore(){ const p=profile(); let learned=0,settled=0,correct=0,answere
 function setRankScope(scope){rankState.scope=scope;loadRanking();}
 async function loadRanking(){ rankState.status="loading"; rankState.error="";
   if(view==="ranking")render();
-  try{ const r=await fetch(API_BASE+"/ranking?id="+encodeURIComponent(rankingId())+"&scope="+rankState.scope);
-    if(!r.ok)throw new Error("http "+r.status);
-    const d=await r.json();
+  try{ const d=await apiCall("ranking","GET",null,"?id="+encodeURIComponent(rankingId())+"&scope="+rankState.scope);
     rankState={...rankState,status:"ok",entries:d.entries||[],total:d.total||0,myRank:d.myRank};
     noteRankDelta();
   }catch(e){ rankState.status="error";
@@ -2196,12 +2218,8 @@ async function submitRanking(){ const input=$("#rankName");
   profile().rankingName=name; save();
   rankState.submitting=true; render();
   try{ const s=myScore();
-    const r=await fetch(API_BASE+"/ranking",{method:"POST",
-      headers:{"content-type":"application/json"},
-      body:JSON.stringify({id:rankingId(),name,learned:s.learned,settled:s.settled,
-        correct:s.correct,answered:s.answered,week:weekStats()})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(d.error||("http "+r.status));
+    const d=await apiCall("ranking","POST",{id:rankingId(),name,learned:s.learned,settled:s.settled,
+        correct:s.correct,answered:s.answered,week:weekStats()});
     rankState={...rankState,status:"ok",entries:d.entries||[],total:d.total||0,
       myRank:d.myRank,submitted:true,error:""};
     noteRankDelta();
@@ -2309,9 +2327,7 @@ async function startBattleJoin(){const name=(($("#battleName")||{}).value||"").t
   if(!/^[A-Z0-9]{6}$/.test(code)){alert("対戦コードは6文字だよ");return;}
   profile().rankingName=name;save();
   battleState.error="";render();
-  try{const r=await fetch(API_BASE+"/battle?code="+encodeURIComponent(code));
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(d.error||("http "+r.status));
+  try{const d=await apiCall("battle","GET",null,"?code="+encodeURIComponent(code));
     if(d.guest)throw new Error("この対戦はもう挑戦済みだよ");
     const byId=new Map(DATA.eiken2.map(w=>[w.id,w]));
     const q=d.wordIds.map(id=>byId.get(id)).filter(Boolean);
@@ -2329,15 +2345,9 @@ function battleResultsView(){const b=session.battle,r=session.results,ok=r.filte
   if(!b.submitted&&!b.submitting){b.submitting=true;
     (async()=>{try{
       const payload={name:b.name,answers:b.answers,score:ok};
-      let res;
-      if(b.mode==="create")res=await fetch(API_BASE+"/battle",{method:"POST",
-        headers:{"content-type":"application/json"},
-        body:JSON.stringify({...payload,wordIds:session.queue.map(w=>w.id)})});
-      else res=await fetch(API_BASE+"/battle",{method:"PUT",
-        headers:{"content-type":"application/json"},
-        body:JSON.stringify({...payload,code:b.code})});
-      const d=await res.json().catch(()=>({}));
-      if(!res.ok)throw new Error(d.error||("http "+res.status));
+      const d=b.mode==="create"
+        ?await apiCall("battle","POST",{...payload,wordIds:session.queue.map(w=>w.id)})
+        :await apiCall("battle","PUT",{...payload,code:b.code});
       b.result=d;b.submitted=true;
       const g=game();g.battles++;
       const mine=b.mode==="create"?d.host:d.guest,other=b.mode==="create"?d.guest:d.host;
@@ -2452,12 +2462,8 @@ function syncPanel(){ const code=syncMeta.code;
       autocapitalize="characters" style="flex:1;min-width:170px;text-transform:uppercase">
      <button class="ghost" ${syncBusy?"disabled":""} onclick="syncDownload(true)">コードで取り込む</button></div>`}
    ${syncMsg.text?`<p class="sync-msg ${syncMsg.ok?"ok":"ng"}">${esc(syncMsg.text)}</p>`:""}`; }
-async function syncFetch(method,url,body){ const r=await fetch(url,{method,
-    headers:body?{"content-type":"application/json"}:undefined,
-    body:body?JSON.stringify(body):undefined});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||("通信エラー "+r.status));
-  return d; }
+async function syncFetch(method,url,body){const q=url.includes("?")?url.slice(url.indexOf("?")):"";
+  return apiCall("sync",method,body,q);}
 async function syncUpload(isNew){
   if(!isNew&&!confirm("クラウド側の進捗を、この端末の進捗で上書きするよ。いい？"))return;
   syncBusy=true; syncMsg={text:"アップロード中…",ok:true}; render();

@@ -205,3 +205,13 @@ Muse版の「ペンで書いたら自動でスペル判定」はサーバー側�
   GitHub Pagesに反映される。
 - アップロード時は `index.html`、`sw.js`、`README.md`、
   `netlify/functions/ranking.mjs` を上げること（他関数は変更なし）。
+
+## APIのApps Script移行（v1.8.1で切替済み）
+
+- `apps-script/Code.gs` に ranking / sync / battle / pair / daily の
+  Apps Script版を実装済み（Netlify版と同仕様）。手順は `apps-script/README.md`。
+- index.html の `API_BASE_GAS` にデプロイ済みウェブアプリURLを設定済み
+  （v1.8.1）。全API（ranking / sync / battle / pair / daily）がGAS経由
+  （POSTはtext/plain）。空文字に戻すと従来のNetlify APIを使うフォールバック。
+- アップロード時は `index.html`、`sw.js`、`README.md` を上げること。
+- Netlify側の既存データ（ランキング・同期コード等）は自動移行されない。
