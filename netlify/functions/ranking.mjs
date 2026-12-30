@@ -22,10 +22,15 @@ function calcScore({ learned, settled, correct }) {
   return learned * 10 + settled * 30 + correct * 2;
 }
 
+const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET,POST,PUT,OPTIONS",
+  "access-control-allow-headers": "content-type",
+};
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS },
   });
 }
 
@@ -81,6 +86,7 @@ async function loadRanking(store, myId, scope) {
 }
 
 export default async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const store = getStore({ name: STORE_NAME, consistency: "strong" });
   const url = new URL(req.url);
 
