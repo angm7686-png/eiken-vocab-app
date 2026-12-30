@@ -1,4 +1,4 @@
-const CACHE = "vocab-pwa-v27";
+const CACHE = "vocab-pwa-v28";
 const ASSETS = ["./", "./index.html", "./data.json", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png"];
 self.addEventListener("install", e => {

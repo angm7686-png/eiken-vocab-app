@@ -1109,11 +1109,51 @@ canvas#ink{transition:height .25s ease}
  canvas#ink{height:clamp(300px,42dvh,440px);transition:none}
  .qcard.revealed canvas#ink{height:clamp(300px,42dvh,440px)}
 }
+
+/* ===== v1.9.6 スマホ上部ヘッダーを一体化して小さく ===== */
+/* スマホではロゴ＋LEXA（＋小さいバージョン）＋テーマ切替だけの1行に。
+   「手書き・赤シート・ランキング」ピルとタグラインは消す。 */
+@media(max-width:640px){
+ .topbar{padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+ .topbar-in{flex-wrap:nowrap;gap:8px}
+ .brand{gap:8px;min-width:0}
+ .lexa-mark{width:28px;height:28px}
+ .brand-text{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+ .brand-text br{display:none}
+ .lexa-word{font-size:16px;letter-spacing:.18em}
+ .lexa-tagline{display:none}
+ .lexa-sub{font-size:10px;letter-spacing:.02em}
+ .brand-pill{display:none}
+ .theme-toggle{min-height:38px;padding:6px 10px;font-size:12px;gap:4px}
+ .theme-toggle .ic-wrap{margin-right:0}
+ .progress-row{top:48px}
+}
+
+/* iPadもスマホと同じ下部タブ＋上部は小さい一体化ヘッダー */
+@media(min-width:641px){
+ .topbar{padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
+ .topbar-in{flex-wrap:nowrap;gap:10px}
+ .brand{gap:9px;min-width:0}
+ .lexa-mark{width:32px;height:32px}
+ .brand-text{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+ .brand-text br{display:none}
+ .lexa-word{font-size:17px}
+ .lexa-tagline{display:none}
+ .lexa-sub{font-size:10.5px;letter-spacing:.02em}
+ .brand-pill{display:none}
+ .tabs{display:none}
+ .theme-toggle{min-height:40px;padding:7px 12px;font-size:12.5px}
+ nav.bottom{display:flex;left:50%;right:auto;transform:translateX(-50%);
+  width:min(640px,calc(100% - 32px));bottom:calc(12px + env(safe-area-inset-bottom))}
+ nav.bottom button{min-height:56px;padding:8px 4px;font-size:12.5px}
+ nav.bottom svg{width:23px;height:23px}
+ main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
 <div class="topbar"><div class="topbar-in">
- <div class="brand"><span class="lexa-mark" aria-hidden="true"><svg viewBox="0 0 48 48" role="img" aria-label="LEXA"><defs><linearGradient id="lxTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2c52"/><stop offset="1" stop-color="#0a1226"/></linearGradient><linearGradient id="lxTeal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e9f8a"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset="1" stop-color="#5eead4"/></linearGradient><linearGradient id="lxCoral" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#e8502f"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#lxTile)"/><path d="M8 40 L40 8" stroke="rgba(94,234,212,.28)" stroke-width="1.4"/><path d="M14 42 L44 12" stroke="rgba(255,122,89,.30)" stroke-width="1.4"/><path d="M15 9 L20.5 12.5 L20.5 33 L15 36.5 Z" fill="#0b7c6c"/><path d="M20.5 12.5 L26 9 L26 36.5 L20.5 33 Z" fill="url(#lxTeal)"/><path d="M15 36.5 L38 36.5 L38 41 L15 41 Z" fill="url(#lxCoral)"/><path d="M15 36.5 L20.5 33 L38 33 L38 36.5 Z" fill="#ff8a6b" opacity=".85"/><rect x="33.5" y="26.5" width="5.5" height="5.5" rx="1" fill="#ff6a4d"/></svg></span><span><span class="lexa-word">LEXA</span><br><span class="lexa-sub">書いて覚える英単語 <span id="appVersion"></span></span></span></div>
+ <div class="brand"><span class="lexa-mark" aria-hidden="true"><svg viewBox="0 0 48 48" role="img" aria-label="LEXA"><defs><linearGradient id="lxTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2c52"/><stop offset="1" stop-color="#0a1226"/></linearGradient><linearGradient id="lxTeal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e9f8a"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset="1" stop-color="#5eead4"/></linearGradient><linearGradient id="lxCoral" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#e8502f"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#lxTile)"/><path d="M8 40 L40 8" stroke="rgba(94,234,212,.28)" stroke-width="1.4"/><path d="M14 42 L44 12" stroke="rgba(255,122,89,.30)" stroke-width="1.4"/><path d="M15 9 L20.5 12.5 L20.5 33 L15 36.5 Z" fill="#0b7c6c"/><path d="M20.5 12.5 L26 9 L26 36.5 L20.5 33 Z" fill="url(#lxTeal)"/><path d="M15 36.5 L38 36.5 L38 41 L15 41 Z" fill="url(#lxCoral)"/><path d="M15 36.5 L20.5 33 L38 33 L38 36.5 Z" fill="#ff8a6b" opacity=".85"/><rect x="33.5" y="26.5" width="5.5" height="5.5" rx="1" fill="#ff6a4d"/></svg></span><span class="brand-text"><span class="lexa-word">LEXA</span><br><span class="lexa-sub"><span class="lexa-tagline">書いて覚える英単語 </span><span id="appVersion"></span></span></span></div>
  <span class="brand-pill">✎ 手書き・赤シート・ランキング</span>
  <button id="themeToggle" class="theme-toggle" type="button" aria-label="白基調と黒基調を切り替える"></button>
  <div class="tabs" id="tabs"></div>
@@ -1121,7 +1161,7 @@ canvas#ink{transition:height .25s ease}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.9.5";
+const APP_VERSION="v1.9.6";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
