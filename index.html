@@ -1098,6 +1098,17 @@ canvas#ink{transition:height .25s ease}
  .record-sec .rec-name{font-size:16px}
  .record-sec .rec-val{font-size:12.5px}
 }
+
+/* ===== v1.9.5 iPad問題画面: カードを画面幅いっぱいに・手書き欄を大きく ===== */
+/* 答え合わせ後も手書き欄は書いた大きさのまま（縮小でインクを潰さない）。
+   答えパネルはその下に出て、必要ならスクロールして見る。 */
+@media(min-width:641px){
+ body.in-session main{max-width:none;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+ .session-wrap{width:100%;max-width:1320px}
+ .qcard{padding:26px 30px}
+ canvas#ink{height:clamp(300px,42dvh,440px);transition:none}
+ .qcard.revealed canvas#ink{height:clamp(300px,42dvh,440px)}
+}
 </style>
 </head>
 <body>
@@ -1110,7 +1121,7 @@ canvas#ink{transition:height .25s ease}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.9.4";
+const APP_VERSION="v1.9.5";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
