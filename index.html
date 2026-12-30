@@ -754,7 +754,7 @@ details.usage summary{font-size:18px;padding:4px 0}
 .hero{padding:30px}
 .hero h2{font-size:38px}
 .hero p{font-size:16px}
-.chips{display:grid;grid-template-columns:repeat(3,1fr)}
+.chips{display:grid;grid-template-columns:repeat(2,1fr)}
 .chip{padding:14px 16px;font-size:14px}
 .chip b{font-size:30px;margin-top:2px}
 .hero .cta .primary{min-height:72px;font-size:24px;padding:20px 24px}
@@ -801,7 +801,7 @@ details.usage summary{font-size:18px;padding:4px 0}
  main{padding:8px 12px calc(124px + env(safe-area-inset-bottom))}
  .hero{padding:24px 20px;border-radius:24px}
  .hero h2{font-size:30px}
- .chips{grid-template-columns:repeat(3,1fr);gap:7px}
+ .chips{grid-template-columns:repeat(2,1fr);gap:7px}
  .chip{padding:11px 10px;font-size:12.5px}
  .chip b{font-size:23px}
  .hero .cta .primary{min-height:68px;font-size:22px}
@@ -816,6 +816,79 @@ details.usage summary{font-size:18px;padding:4px 0}
  .section-title{font-size:20px}
  nav.bottom button{min-height:52px}
 }
+
+/* ===== v1.8.0 ホーム・記録・設定の整理 (Space版に合わせる) ===== */
+.home-v18{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start;margin-top:12px}
+.home-sec-head{display:flex;align-items:baseline;gap:10px;margin:2px 2px 10px}
+.home-sec-head h2{margin:0;font-size:22px;font-weight:900}
+.home-sec-head span{color:var(--muted);font-weight:700;font-size:13px}
+.home-do .hero{margin:0}
+.today-card{background:var(--card);border:1px solid var(--line);border-radius:24px;
+ padding:20px;box-shadow:var(--shadow-card)}
+.today-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.today-mini{background:var(--surface2);border-radius:16px;padding:14px}
+.today-mini .lab{color:var(--muted);font-size:12.5px;font-weight:800}
+.today-mini .big{font-size:26px;font-weight:900;line-height:1.3}
+.today-mini .sub{color:var(--muted);font-size:12px;font-weight:700}
+.mission-thin{margin-top:6px}
+.mission-thin .mthin{display:flex;align-items:center;gap:10px;padding:7px 0;
+ border-bottom:1px solid var(--line);font-size:14px;font-weight:700}
+.mission-thin .mthin:last-child{border-bottom:none}
+.mission-thin .mthin .mt-label{flex:1;min-width:0}
+.mission-thin .mthin.done .mt-label{color:var(--muted)}
+.mission-thin .mt-bar{flex:none;width:72px;height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.mission-thin .mt-bar i{display:block;height:100%;border-radius:99px;
+ background:linear-gradient(90deg,var(--blue),var(--teal,#2dd4bf))}
+.mission-thin .mt-num{flex:none;color:var(--muted);font-size:12.5px;font-weight:800;min-width:44px;text-align:right}
+.today-cd{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:var(--shadow-card)}
+.today-cd .cd-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.today-cd .cd-days{font-size:24px;font-weight:900}
+.today-cd .cd-sub{color:var(--muted);font-size:12.5px;font-weight:700;margin-top:2px}
+.today-cd .row{margin-top:10px}
+.stat-six{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.stat-six .s6{padding:16px 14px;border-bottom:1px solid var(--line)}
+.stat-six .s6:nth-child(3n+1),.stat-six .s6:nth-child(3n+2){border-right:1px solid var(--line)}
+.stat-six .s6:nth-last-child(-n+3){border-bottom:none}
+.stat-six .lab{color:var(--muted);font-size:13px;font-weight:800}
+.stat-six .val{font-size:32px;font-weight:900;line-height:1.3}
+.stat-six .val small{font-size:14px;color:var(--muted);font-weight:700}
+.recent-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;
+ border-bottom:1px solid var(--line);font-weight:700}
+.recent-row:last-of-type{border-bottom:none}
+.recent-row .rsub{color:var(--muted);font-size:13px;font-weight:700}
+.set-group{margin-top:22px}
+.set-group>h3{font-size:14px;color:var(--muted);font-weight:900;margin:0 4px 8px;letter-spacing:.04em}
+.set-list{background:var(--card);border:1px solid var(--line);border-radius:20px;
+ overflow:hidden;box-shadow:var(--shadow-card)}
+.set-row{border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:none}
+.set-row>summary{display:flex;align-items:center;gap:12px;padding:16px 18px;
+ cursor:pointer;list-style:none;min-height:56px}
+.set-row>summary::-webkit-details-marker{display:none}
+.set-row .set-name{flex:1;font-weight:900;font-size:16px;min-width:0}
+.set-row .set-name small{display:block;color:var(--muted);font-size:12.5px;font-weight:700;margin-top:1px}
+.set-row .set-val{color:var(--muted);font-weight:800;font-size:14px;text-align:right;max-width:45%}
+.set-row .set-chev{flex:none;color:var(--muted);font-weight:900;transition:transform .15s}
+.set-row[open ] .set-chev{transform:rotate(90deg)}
+.set-body{padding:4px 18px 20px}
+.set-body .v16-card{box-shadow:none;border:none;padding:0;background:transparent}
+.set-body .v16-head{display:none}
+@media(max-width:900px){
+ .home-v18{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+ .home-sec-head h2{font-size:20px}
+ .today-card{padding:18px}
+ .today-mini .big{font-size:23px}
+ .stat-six{grid-template-columns:1fr 1fr}
+ .stat-six .s6{border-right:none}
+ .stat-six .s6:nth-child(odd){border-right:1px solid var(--line)}
+ .stat-six .s6:nth-last-child(-n+3){border-bottom:1px solid var(--line)}
+ .stat-six .s6:nth-last-child(-n+2){border-bottom:none}
+ .stat-six .val{font-size:28px}
+ .set-row>summary{padding:15px 16px}
+ .set-body{padding:4px 16px 18px}
+}
 </style>
 </head>
 <body>
@@ -828,7 +901,7 @@ details.usage summary{font-size:18px;padding:4px 0}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.7.2";
+const APP_VERSION="v1.8.0";
 /* 白基調/黒基調 切替 */
 function applyTheme(t){
  document.documentElement.dataset.theme=t;
@@ -924,27 +997,67 @@ function home(){ const s=stats(),p=profile();
   const showGuide=!guideSeen()&&!s.learned&&!totals().answered;
   const days=Math.ceil((new Date(p.examDate)-now())/864e5);
   const headline=s.due?`復習のタイミングが ${s.due}件あるよ`:(s.learned?"今日の復習は終わってるよ":"まずは3分から始めよう");
-  return `${showGuide?guideCardHtml():""}${deckPills()}
+  return `${showGuide?guideCardHtml()+deckPills():""}
   ${installPrompt?`<div class="install-bar"><span class="grow">ホーム画面に追加するとアプリみたいに開けるよ</span><button class="primary" onclick="installPrompt.prompt()">追加する</button></div>`:""}
-  <div class="hero">
+  <div class="home-v18">
+   <section class="home-do">
+    <div class="home-sec-head"><h2>今日やること</h2><span>短くても毎日回すと定着するよ</span></div>
+    <div class="hero">
      <div class="kicker">${DECKS[store.deck].name}・${esc(p.examDate)}（あと${days}日）　<button class="link-btn" style="color:#c6d3ea" onclick="go('settings')">デッキを変える</button></div>
      <h2>${headline}</h2>
-     <p>今日やるのはこれだけ。短くても毎日回すと定着するよ。</p>
      <div class="overall"><i style="width:${s.total?Math.round(s.learned/s.total*100):0}%"></i></div>
      <div class="overall-lab">全体の進み具合 ${s.learned} / ${s.total}件（${s.total?Math.round(s.learned/s.total*100):0}%）</div>
      <div class="chips">
       <div class="chip">今日の新規<b>${s.todayNew}件</b></div>
-      <div class="chip">今日の復習<b>${s.due}件くらい</b></div>
-      <div class="chip">未学習<b>${s.newCount}件</b></div>
+      <div class="chip">今日の復習<b>${s.due?s.due+"件くらい":"まだなし"}</b></div>
      </div>
      <div class="cta">
       <button class="primary" onclick="startCourse(8)">▶ 3分コースをはじめる</button>
       <button class="sub" onclick="startCourse(25)">10分コース</button>
       <button class="sub review" ${s.due?"":"disabled"} onclick="startCourse(20,'review')">復習だけ</button>
      </div>
-  </div>
-  <div class="home-compact">${missionCardHtml()}${streakCardHtml()}</div>
-  ${countdownCompactHtml()}`; }
+    </div>
+   </section>
+   <section class="home-today">
+    <div class="home-sec-head"><h2>今日のようす</h2><span>連続・ミッション・テストまで</span></div>
+    ${todayCardHtml()}
+   </section>
+  </div>`; }
+function todayCardHtml(){const st=streakInfo(),wk=weekStats(),ms=missionState();
+  const doneCount=ms.filter(m=>m.done).length;
+  const mon=mondayOf(dayKey()),labels=["月","火","水","木","金","土","日"];
+  const dots=labels.map((l,i)=>{const k=shiftDay(mon,i);
+    const done=st.days.has(k),isToday=k===dayKey();
+    return `<span class="${done?"done":""}${isToday?" today":""}">${l}<i>${done?"✓":isToday?"・":""}</i></span>`;}).join("");
+  return `<div class="today-card">
+   <div class="today-top">
+    <div class="today-mini"><div class="lab">🔥 連続記録</div>
+     <div class="big">${st.streak?st.streak+"日連続":"今日から"}</div>
+     <div class="sub">累計${st.totalDays}日・🧊フリーズ1個</div></div>
+    <div class="today-mini"><div class="lab">🎯 今日のミッション</div>
+     <div class="big">${doneCount} / 3</div>
+     <div class="sub">今週${wk.points}pt・${wk.days}日学習</div></div>
+   </div>
+   <div class="week-dots">${dots}</div>
+   <div class="mission-thin">${ms.map(m=>`<div class="mthin ${m.done?"done":""}">
+     <span>${m.done?"✅":"⬜"}</span><span class="mt-label">${m.label()}</span>
+     <span class="mt-bar"><i style="width:${Math.round(m.cur/m.goal*100)}%"></i></span>
+     <span class="mt-num">${m.cur}/${m.goal}</span></div>`).join("")}</div>
+  </div>${countdownTodayHtml()}`; }
+function countdownTodayHtml(){const info=countdownInfo(),cfg=info.cfg;
+  if(!cfg.configured)return `<div class="today-cd">
+    <div class="cd-line"><span style="font-weight:900">📅 テスト範囲カウントダウン</span></div>
+    <div class="cd-sub">テスト日と範囲を設定すると、あと何日・制覇率・1日ペースが出るよ。</div>
+    <div class="row"><button class="ghost" onclick="go('settings')">設定する</button></div></div>`;
+  const days=info.daysLeft;
+  return `<div class="today-cd">
+   <div class="cd-line"><span style="font-weight:900">📅 ${esc(countdownLabel(cfg))}</span>
+    <span class="cd-days">${days>0?`あと${days}日`:days===0?"今日がテスト！":`${-days}日過ぎた`}</span></div>
+   <div class="cd-bar"><i style="width:${info.rate}%"></i></div>
+   <div class="cd-sub">制覇率 ${info.rate}%・残り${info.remaining}件${days>0?`・1日${info.perDay}件ペース`:""}</div>
+   <div class="row">
+    <button class="primary" onclick="startCountdownThorough()">🎯 徹底モードでやる</button>
+    <button class="ghost" onclick="go('settings')">設定を変更</button></div></div>`; }
 function learnView(){ return pageHead("📖 学ぶ",`いまのデッキは「${DECKS[store.deck].name}」。やりたいものを1つ選んでね。`)+deckPills()+
  `<div class="menu-grid">
    <button class="menu-card" onclick="go('cards')"><span class="mic">🃏</span><b>単語カード</b><span>めくって覚える。まだ／わかったで仕分け。</span><span class="go">はじめる →</span></button>
@@ -963,56 +1076,87 @@ function rankingPage(){ return subHead("compete","競う","🏆 ランキング"
 function dailyPage(){ return subHead("compete","競う","⚔️ 今日の1対1対戦","毎日自動マッチ・同じ10問")+`<div style="max-width:860px;margin:0 auto">${dailyCardHtml()}</div>`; }
 function battlePage(){ return subHead("compete","競う","🤜 友だち対戦","コードを送り合ってスコア比べ")+`<div style="max-width:860px;margin:0 auto">${battlePanel()}</div>`; }
 function pairPage(){ return subHead("compete","競う","🤝 ペア連続記録","2人ともやった日だけ記録が伸びる")+`<div style="max-width:860px;margin:0 auto">${pairCardHtml()}</div>`; }
-function recordView(){ const s=stats();
+function recentDaysHtml(){const g=game(),today=dayKey(),rows=[];
+  const dow=["日","月","火","水","木","金","土"];
+  for(let i=0;i<7;i++){const k=shiftDay(today,-i),d=g.days[k];
+    const x=k.split("-"),label=(i===0?"今日":i===1?"昨日":`${+x[1]}/${+x[2]}`)+
+      `（${dow[new Date(k+"T00:00:00Z").getUTCDay()]}）`;
+    if(d&&(d.answered||d.course||d.test||d.daily))
+      rows.push(`<div class="recent-row"><span>${label}</span>
+        <span>${d.answered||0}問 <span class="rsub">正解${d.correct||0}問${d.newLearned?`・新規${d.newLearned}件`:""}</span></span></div>`);
+    else rows.push(`<div class="recent-row"><span>${label}</span><span class="rsub">記録なし</span></div>`);}
+  return rows.join(""); }
+function recordView(){ const s=stats(),st=streakInfo(),wk=weekStats();
+  const six=[["学習済み",s.learned,`<small>/${s.total}件</small>`],
+    ["定着してきた",s.settled,"<small>件</small>"],
+    ["正答率",s.acc===null?"—":s.acc+"%",""],
+    ["答えた問題",s.answered,"<small>問</small>"],
+    ["連続記録",st.streak,"<small>日</small>"],
+    ["累計学習日",st.totalDays,"<small>日</small>"]];
   return `<div class="record-wrap">${pageHead("📊 記録","レベル・称号・バッジと、これまでの学習の記録だよ。")}
    ${levelCardHtml()}
-   <div class="section-title">🔥 今日と今週</div>
-   <div class="home-compact">${streakCardHtml()}${missionCardHtml()}</div>
-   <div class="section-title">📈 学習の数字</div>
-   <div class="stat-grid">
-     <div class="stat-card"><div class="lab">定着してきた</div><div class="val">${s.settled}<small>件</small></div></div>
-     <div class="stat-card"><div class="lab">正答率</div><div class="val">${s.acc===null?"—":s.acc+"%"}</div></div>
-     <div class="stat-card"><div class="lab">学習済み</div><div class="val">${s.learned}<small>/${s.total}</small></div></div>
-     <div class="stat-card"><div class="lab">答えた問題</div><div class="val">${s.answered}<small>問</small></div></div>
-   </div>
+   <div class="section-title">📈 これまでの数字</div>
+   <div class="panel" style="padding:6px 10px"><div class="stat-six">
+    ${six.map(([lab,val,unit])=>`<div class="s6"><div class="lab">${lab}</div><div class="val">${val}${unit}</div></div>`).join("")}
+   </div></div>
    <div class="section-title">🎯 進み具合と苦手</div>
    <div class="record-grid">
    <div class="panel"><h3>レベル別の進み具合（${DECKS[store.deck].name}）</h3>${levelBars()}</div>
    <div class="panel"><h3>苦手な単語</h3>${weakList()}</div>
    </div>
-   <div class="panel"><h3>📸 ストーリー画像</h3>
-    <p class="muted" style="margin:0">今日の記録をストーリー風画像にしてシェアできるよ。</p>
-    <button class="primary story-open" onclick="openStory('home')">📸 ストーリー画像を作る</button></div>
+   <div class="section-title">🗓️ 最近の記録</div>
+   <div class="panel">${recentDaysHtml()}
+   </div>
   </div>`; }
+let openSetting={};
+function setRow(id,name,desc,val,body,forceOpen){
+  return `<details class="set-row" ${(openSetting[id]||forceOpen)?"open":""}
+    ontoggle="openSetting['${id}']=this.open">
+   <summary><span class="set-name">${name}${desc?`<small>${desc}</small>`:""}</span>
+    <span class="set-val">${val}</span><span class="set-chev">›</span></summary>
+   <div class="set-body">${body}</div></details>`; }
+function setControlRow(name,desc,body){
+  return `<div class="set-row"><div class="set-body" style="padding-top:16px">
+   <div class="set-name" style="margin-bottom:12px">${name}${desc?`<small>${desc}</small>`:""}</div>
+   ${body}</div></div>`; }
 function settingsView(){ const p=profile();
   const theme=document.documentElement.dataset.theme==="light"?"light":"dark";
   const names=Object.keys(store.profiles);
-  return `<div class="settings-wrap">${pageHead("⚙️ 設定","変えたいものを選んでね。設定は自動で保存されるよ。")}
-   <div class="settings-grid">
-   <div class="panel"><h3>🎓 デッキ</h3>
-    <p class="setting-desc">覚える単語帳を選ぶ。進捗はデッキごとに別々に残る。</p>
-    ${deckPills()}
-    <p class="muted" style="margin:12px 0 0">受験日: ${esc(p.examDate)}　<button class="link-btn" onclick="changeExamDate()">変える</button></p></div>
-   <div class="panel"><h3>☀️ 表示</h3>
-    <p class="setting-desc">白基調と黒基調を切り替える。</p>
-    <div class="theme-row">
-     <button class="${theme==="light"?"primary":"ghost"}" onclick="applyTheme('light');render()">☀️ 白基調</button>
-     <button class="${theme==="dark"?"primary":"ghost"}" onclick="applyTheme('dark');render()">🌙 黒基調</button>
-    </div></div>
-   <div class="panel"><h3>👤 使う人</h3>
-    <p class="setting-desc">人を分けると進捗も分かれる。いまは${esc(store.current)}さんの進捗をこの端末に保存中。</p>
-    <div class="person-row">
-     <select onchange="store.current=this.value;profile();save();resetV16();render();loadV16()">${names.map(n=>`<option ${n===store.current?"selected":""}>${esc(n)}</option>`).join("")}</select>
-     <button class="ghost" onclick="addPerson()">＋ 使う人</button></div>
-    <p class="muted" style="margin:12px 0 0">先にホーム画面に追加してから始めると、進捗が分かれない。</p></div>
-   <div class="panel"><h3>🔄 デバイス間同期</h3>
-    <p class="setting-desc">同期コードでスマホとiPadの進捗をそろえる。</p>
-    ${syncPanel()}</div>
-   <div class="wide">${countdownCardHtml()}</div>
-   <div class="panel wide"><h3>❓ 使い方</h3>
-    <p class="setting-desc">困ったときはここを開いてね。</p>
-    <details class="usage"><summary>使い方・書くコツ（タップで開く）</summary>
-    <ol class="usage-list">
+  const cd=countdownInfo(),cfg=cd.cfg;
+  const cdVal=!cfg.configured?"未設定":cd.daysLeft>0?`あと${cd.daysLeft}日`
+    :cd.daysLeft===0?"今日":"日付を更新してね";
+  const examDays=Math.ceil((new Date(p.examDate)-now())/864e5);
+  return `<div class="settings-wrap">${pageHead("⚙️ 設定","変えたいものを選んでね。")}
+   <div class="set-group"><h3>学習</h3><div class="set-list">
+    ${setControlRow("🎓 デッキ","進捗はデッキごとに分かれるよ",deckPills())}
+    ${setRow("countdown","📅 テスト範囲カウントダウン","あと何日・制覇率・1日ペース",
+      cdVal,countdownCardHtml(),countdownEditing)}
+    ${store.deck==="eiken2"?setRow("exam","🎯 目標の受験日","英検2級の試験日",
+      `あと${examDays}日`,
+      `<p class="muted" style="margin:0 0 12px">いまの受験日は ${esc(p.examDate)}（あと${examDays}日）。ホームに「あと何日」が出るよ。</p>
+       <button class="ghost" onclick="changeExamDate()">受験日を変える</button>`):""}
+   </div></div>
+   <div class="set-group"><h3>表示</h3><div class="set-list">
+    ${setControlRow("☀️ テーマ","白基調と黒基調を切り替える",
+      `<div class="theme-row">
+        <button class="${theme==="light"?"primary":"ghost"}" onclick="applyTheme('light');render()">☀️ 白基調</button>
+        <button class="${theme==="dark"?"primary":"ghost"}" onclick="applyTheme('dark');render()">🌙 黒基調</button>
+       </div>`)}
+   </div></div>
+   <div class="set-group"><h3>アカウント</h3><div class="set-list">
+    ${setRow("person","👤 使う人・同期","人を分けると進捗も分かれる。同期コードで端末をそろえる",
+      esc(store.current),
+      `<div class="person-row">
+        <select onchange="store.current=this.value;profile();save();resetV16();render();loadV16()">${names.map(n=>`<option ${n===store.current?"selected":""}>${esc(n)}</option>`).join("")}</select>
+        <button class="ghost" onclick="addPerson()">＋ 別の人を追加</button></div>
+       <p class="muted" style="margin:12px 0 0">いまは${esc(store.current)}さんの進捗をこの端末に保存中。先にホーム画面に追加してから始めると、進捗が分かれない。</p>
+       <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:18px">
+        <div style="font-weight:900;margin-bottom:10px">🔄 デバイス間同期${syncMeta.code?"（連携中）":""}</div>
+        ${syncPanel()}</div>`,!!syncMsg.text)}
+   </div></div>
+   <div class="set-group"><h3>サポート</h3><div class="set-list">
+    ${setRow("usage","❓ 使い方","困ったときはここを開いてね","",
+      `<ol class="usage-list" style="margin-top:0">
      <li>はじめは3ステップ: ①デッキを選ぶ ②「3分コース」を押す ③書いて答え合わせ。</li>
      <li>タブの役割: ホーム=今日やること／学ぶ=カード・単語帳・テスト・徹底モード／競う=ランキング・対戦・ペア／記録=レベル・バッジ・統計／設定=デッキ・テーマ・同期。</li>
      <li>デッキ（英検2級／学校 DataBase 1700）は切り替えられて、進捗はデッキごとに別々に残る。</li>
@@ -1030,8 +1174,8 @@ function settingsView(){ const p=profile();
      <li>ペア連続記録は、2人とも学習した日だけ記録が伸びる。</li>
      <li>テスト範囲カウントダウンで、あと何日・制覇率・1日ペースが見える。</li>
      <li>今日の1対1は毎日自動マッチ。友だち対戦はコードを送り合う。</li>
-    </ol></details></div>
-   </div>
+    </ol>`)}
+   </div></div>
   </div>`; }
 function changeExamDate(){ const v=prompt("受験日を入れてね（例 2027-05-30）",profile().examDate);
   if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v.trim())){profile().examDate=v.trim();save();render();} }
@@ -1469,6 +1613,7 @@ function levelCardHtml(){const pi=pointsInfo();
     <div class="badge-grid">${BADGES.map(b=>{const got=!!game().badges[b.id];
       return `<div class="badge ${got?"":"locked"}"><span class="bic">${b.icon}</span>${b.name}
       <small>${got?"獲得済み":Math.min(b.val(),b.goal)+"/"+b.goal+"・"+b.desc}</small></div>`;}).join("")}</div>
+    <button class="primary story-open" style="width:100%;margin-top:18px" onclick="openStory('home')">📸 ストーリー画像を作る</button>
    </div>`;}
 function motivationHtml(){return `<div class="mot-grid">${streakCardHtml()}${missionCardHtml()}${levelCardHtml()}</div>`;}
 
