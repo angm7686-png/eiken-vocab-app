@@ -1149,6 +1149,22 @@ canvas#ink{transition:height .25s ease}
  nav.bottom svg{width:23px;height:23px}
  main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 }
+
+/* ===== v1.9.7 スマホヘッダー一体化を確実に ===== */
+@media(max-width:640px){
+ .topbar{padding:calc(6px + env(safe-area-inset-top)) 10px 6px}
+ .topbar-in{flex-wrap:nowrap!important;align-items:center;gap:8px;
+  background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:5px 8px 5px 10px;box-shadow:var(--shadow-card)}
+ .brand{display:flex;align-items:center;gap:8px;margin-right:auto;min-width:0}
+ .brand-pill,.lexa-tagline,.lexa-sub,#appVersion,.tabs{display:none!important}
+ .brand-text{display:flex;align-items:center;white-space:nowrap}
+ .brand-text br{display:none!important}
+ .theme-toggle{flex:none;width:38px;height:38px;min-height:38px;padding:0;
+  border-radius:999px;font-size:0;gap:0;justify-content:center}
+ .theme-toggle .ic-wrap{margin:0}
+ .progress-row{top:58px}
+}
 </style>
 </head>
 <body>
@@ -1161,7 +1177,7 @@ canvas#ink{transition:height .25s ease}
 <main id="app"><div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v1.9.6";
+const APP_VERSION="v1.9.7";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
