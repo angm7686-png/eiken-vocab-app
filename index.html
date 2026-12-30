@@ -1282,7 +1282,7 @@ html[data-theme="light"] .hero .theme-toggle{background:transparent;color:#fff}
 <div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v2.0.0";
+const APP_VERSION="v2.0.1";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
@@ -1447,7 +1447,8 @@ function navActive(){ if(["cards","book","test","thorough"].includes(view))retur
   return view; }
 function nav(){ const active=navActive();
   const html=NAV.map(([v,l])=>`<button class="${active===v?"on":""}" onclick="go('${v}')">${icon(v)}<span>${l}</span></button>`).join("");
-  $("#tabs").innerHTML=html; $("#bottomnav").innerHTML=html;
+  const tabsEl=$("#tabs"); if(tabsEl)tabsEl.innerHTML=html;
+  const bottomEl=$("#bottomnav"); if(bottomEl)bottomEl.innerHTML=html;
   const td=$("#topDeck"); if(td){td.innerHTML=deckPills(); icify(td);} }
 function go(v){view=v;session=null;if(v!=="cards")cardState=null;render();
   if(v==="ranking")loadRanking();
@@ -3127,8 +3128,10 @@ function setupBook(){ const book=$("#book"),vp=$("#bookVp"); if(!book)return;
     if(bookState.zoom===1){bookState.panX=0;bookState.panY=0;} applyBookTransform(); render(); }); }
 /* 上部バー（ロゴ＋デッキ切替＋テーマ切替）を本文の一番上のカード内へ移す。
    問題画面では隠す（body.in-session）ので本文先頭に置くだけ。 */
-function placeTopbar(){
- const tb=document.querySelector(".topbar"); if(!tb)return;
+function placeTopbar(tb){
+ /* render() が先にDOMから外すので、要素は引数で受け取る（DOM検索では見つからない） */
+ tb=tb||document.querySelector(".topbar"); if(!tb)return;
+ const ver=tb.querySelector("#appVersion"); if(ver)ver.textContent=APP_VERSION;
  const app=$("#app");
  const host=view==="session"?null:app.querySelector(
   ".guide-card,.home-hero,.page-head,.sub-head,.record-summary,.guide-step,.card,.panel,.rank-hero");
@@ -3136,15 +3139,18 @@ function placeTopbar(){
  else app.insertBefore(tb,app.firstChild);
 }
 function render(){ nav();
-  const tb=document.querySelector(".topbar"); if(tb)tb.remove();
-  document.body.classList.toggle("in-session",view==="session");
-  $("#app").innerHTML=`<div class="view-in">${view==="home"?home():view==="learn"?learnView():
+  const tb=document.querySelector(".topbar");
+  /* 先に画面HTMLを作る（生成で失敗しても上部バーを失わない） */
+  const html=`<div class="view-in">${view==="home"?home():view==="learn"?learnView():
     view==="compete"?competeView():view==="record"?recordView():view==="settings"?settingsView():
     view==="guide"?guideView(false):view==="ranking"?rankingPage():view==="daily"?dailyPage():
     view==="battle"?battlePage():view==="pair"?pairPage():
     view==="session"?sessionView():view==="cards"?cardsView():
     view==="book"?bookView():view==="thorough"?thoroughView():testView()}</div>`;
-  placeTopbar(); icify($("#app")); setupInk(); setupBook(); window.scrollTo(0,0); }
+  if(tb)tb.remove();
+  document.body.classList.toggle("in-session",view==="session");
+  $("#app").innerHTML=html;
+  placeTopbar(tb); icify($("#app")); setupInk(); setupBook(); window.scrollTo(0,0); }
 let lastNarrow=window.matchMedia("(max-width:640px)").matches;
 addEventListener("resize",()=>{ const n=window.matchMedia("(max-width:640px)").matches;
   if(n!==lastNarrow){ lastNarrow=n;
@@ -3153,7 +3159,7 @@ addEventListener("resize",()=>{ const n=window.matchMedia("(max-width:640px)").m
 fetch("./data.json").then(r=>r.json()).then(d=>{DATA=d;render();loadV16();})
  .catch(()=>{const tb=document.querySelector(".topbar"); if(tb)tb.remove();
   $("#app").innerHTML="<div class='card'>データの読み込みに失敗したよ。ネット接続を確認して再読み込みしてね。</div>";
-  placeTopbar();});
+  placeTopbar(tb);});
 if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
 <script>document.getElementById("appVersion").textContent=APP_VERSION;</script>
