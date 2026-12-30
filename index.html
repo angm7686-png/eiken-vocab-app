@@ -1320,7 +1320,7 @@ html[data-theme="light"] .menu-card{color:#fff;border-color:rgba(23,35,63,.18)}
 <div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v2.0.3";
+const APP_VERSION="v2.0.4";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
@@ -1918,11 +1918,13 @@ function resultsView(){ const r=session.results,ok=r.filter(x=>x.ok).length,wron
     <button class="ghost" onclick="go('home')">ホームへ</button></div></div>`; }
 function retryWrong(ids){ const deck=(session&&session.deck)||store.deck;
   session={queue:DATA[deck].filter(w=>ids.includes(w.id)),i:0,results:[],types:["meaning","spell","cloze","listen"],test:true,streak:0,deck}; view="session"; render(); }
-function rangeSelect(id){ return `<select id="${id}"><option value="all">全部</option><option value="due">復習期限</option>
+function rangeSelect(id){ const learned=words().filter(w=>prog(w)).length;
+  return `<select id="${id}"><option value="all">全部</option><option value="learned">学習した範囲（${learned}件）</option><option value="due">復習期限</option>
   <option value="new">未学習</option><option value="weak">苦手</option>
   ${Object.entries(DECKS[store.deck].levels).map(([k,v])=>`<option value="lv${k}">${v}</option>`).join("")}</select>`; }
 function rangeWords(r){ let ws=words();
-  if(r==="due")ws=ws.filter(w=>{const p=prog(w);return p&&p.due<=now();});
+  if(r==="learned")ws=ws.filter(w=>prog(w));
+  else if(r==="due")ws=ws.filter(w=>{const p=prog(w);return p&&p.due<=now();});
   else if(r==="new")ws=ws.filter(w=>!prog(w));
   else if(r==="weak")ws=ws.filter(w=>{const p=prog(w);return p&&p.wrong>p.correct;});
   else if(r&&r.startsWith("lv"))ws=ws.filter(w=>w.level===+r.slice(2));
@@ -3051,7 +3053,7 @@ function testView(){ return subHead('learn','学ぶ','📝 単語テスト','意
 function startTest(){ const r=($("#tRange")||{}).value||"all",n=+(($("#tCount")||{}).value||10);
   const types=[...document.querySelectorAll(".tType:checked")].map(x=>x.value);
   if(!types.length){alert("形式を1つ以上選んでね");return;}
-  const q=shuffle(rangeWords(r)).slice(0,n); if(!q.length){alert("その範囲に単語がないよ");return;}
+  const q=shuffle(rangeWords(r)).slice(0,n); if(!q.length){alert(r==="learned"?"まだ学習した単語がないよ。まずは3分コースからやってみてね":"その範囲に単語がないよ");return;}
   session={queue:q,i:0,results:[],types:shuffle(types),test:true,streak:0}; view="session"; render(); }
 let inkStrokes=[];
 function drawInk(){ const c=$("#ink"); if(!c)return; const ctx=c.getContext("2d");
