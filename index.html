@@ -1312,6 +1312,45 @@ html[data-theme="light"] .menu-card{color:#fff;border-color:rgba(23,35,63,.18)}
  .menu-card .mic{width:52px;height:52px;border-radius:16px;font-size:28px;margin:0}
  .menu-card::after{width:150px;height:150px;right:-50px;top:-50px}
 }
+
+/* ===== v2.1.2 ホーム詳細カード（iPad/PC幅のみ） ===== */
+/* スマホは1行要約のまま。広い画面（901px以上、右カラムがある幅）だけ
+   小テスト対策の下に連続記録＋今日のミッションの詳細を出す。 */
+.home-detail{display:none}
+@media(min-width:901px){
+ .home-v19 .home-summary{display:none}
+ .home-v19 .home-hero{grid-column:1;grid-row:1/span 2}
+ .home-v19 .smalltest-card{grid-column:2;grid-row:1}
+ .home-detail{display:block;grid-column:2;grid-row:2;background:var(--card);
+  border:1px solid var(--line);border-radius:24px;padding:18px 20px;
+  box-shadow:var(--shadow-card)}
+ .hd-top{display:grid;grid-template-columns:1fr 1fr}
+ .hd-mini{min-width:0}
+ .hd-mini+.hd-mini{border-left:1px solid var(--line);padding-left:18px;margin-left:18px}
+ .hd-lab{color:var(--muted);font-size:13px;font-weight:800;white-space:nowrap}
+ .hd-lab .ic-wrap{color:var(--coral)}
+ .hd-lab.hd-lab-mission .ic-wrap{color:var(--amber)}
+ .hd-big{font-size:34px;font-weight:900;line-height:1.3;white-space:nowrap}
+ .hd-big small{font-size:17px;font-weight:900}
+ .hd-sub{color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
+ .hd-week{display:flex;gap:6px;margin:14px 0 10px}
+ .hd-week span{flex:1;text-align:center;padding:8px 0;border-radius:999px;
+  background:var(--surface2);color:var(--muted);font-weight:900;font-size:13px}
+ .hd-week span.done{background:linear-gradient(135deg,#ff7a59,#f2502f);color:#fff}
+ .hd-week span.today{outline:2px solid var(--blue);outline-offset:-2px;color:var(--ink)}
+ .hd-week span.done.today{color:#fff}
+ .hd-meta{color:var(--muted);font-size:13px;font-weight:700}
+ .hd-meta .ic-wrap{color:var(--blue)}
+ .hd-missions{margin-top:14px;border-top:1px solid var(--line)}
+ .hd-mission{padding:11px 0 2px}
+ .hd-mrow{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14.5px}
+ .hd-mrow .hd-check{flex:none;color:var(--muted);display:inline-flex}
+ .hd-mission.done .hd-check{color:var(--blue)}
+ .hd-mission.done .hd-mlabel{color:var(--muted)}
+ .hd-mlabel{flex:1;min-width:0}
+ .hd-mnum{flex:none;color:var(--muted);font-size:13px;font-weight:800;white-space:nowrap}
+ .hd-mission .mbar{margin:7px 0 2px}
+}
 </style>
 </head>
 <body>
@@ -1326,7 +1365,7 @@ html[data-theme="light"] .menu-card{color:#fff;border-color:rgba(23,35,63,.18)}
 <div class="skeleton" style="height:210px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div><div class="skeleton" style="height:120px;margin:12px 0"></div></main>
 <nav class="bottom" id="bottomnav"></nav>
 <script>
-const APP_VERSION="v2.1.1";
+const APP_VERSION="v2.1.2";
 const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* Google Apps Script版APIのURL（v1.8.1で設定済み）。全APIがGAS経由。
    空文字に戻すと従来のNetlify APIを使う。手順: apps-script/README.md */
@@ -1562,12 +1601,38 @@ function home(){ const s=stats(),p=profile();
    </section>
    ${homeSummaryHtml()}
    ${smallTestCardHtml()}
+   ${homeDetailHtml()}
   </div>`; }
 function homeSummaryHtml(){const st=streakInfo(),ms=missionState();
   const doneCount=ms.filter(m=>m.done).length;
   return `<button class="home-summary" onclick="go('record')">
    <span class="hs-main">🔥連続${st.streak}日・ミッション${doneCount}/3</span>
    <span class="hs-go">詳しくは記録 ›</span></button>`; }
+function homeDetailHtml(){const st=streakInfo(),wk=weekStats(),ms=missionState();
+  const doneCount=ms.filter(m=>m.done).length;
+  const mon=mondayOf(dayKey()),labels=["月","火","水","木","金","土","日"];
+  const todayDone=st.days.has(dayKey());
+  const dots=labels.map((l,i)=>{const k=shiftDay(mon,i);
+    const done=st.days.has(k),isToday=k===dayKey();
+    return `<span class="${done?"done":""}${isToday?" today":""}">${l}</span>`;}).join("");
+  return `<section class="home-detail">
+   <div class="hd-top">
+    <div class="hd-mini"><div class="hd-lab">🔥 連続記録</div>
+     <div class="hd-big">${st.streak?st.streak+"<small>日連続</small>":"今日から"}</div>
+     <div class="hd-sub">${todayDone?"今日も学習済み！":st.streak?"今日やれば伸びるよ":"1問からでOK"}</div></div>
+    <div class="hd-mini"><div class="hd-lab hd-lab-mission">🎯 今日のミッション</div>
+     <div class="hd-big">${doneCount}<small>/3 達成</small></div>
+     <div class="hd-sub">毎日変わるよ</div></div>
+   </div>
+   <div class="hd-week">${dots}</div>
+   <div class="hd-meta">累計${st.totalDays}日・今週${wk.points}pt・🧊 ${st.freezeUsed?"フリーズで1日守ったよ":"フリーズ1個"}</div>
+   <div class="hd-missions">${ms.map(m=>`<div class="hd-mission ${m.done?"done":""}">
+     <div class="hd-mrow"><span class="hd-check">${m.done?"✅":"⬜"}</span>
+      <span class="hd-mlabel">${m.label()}</span>
+      <span class="hd-mnum">${m.cur}/${m.goal}・+${m.pts}pt</span></div>
+     <div class="mbar"><i style="width:${Math.round(m.cur/m.goal*100)}%"></i></div>
+    </div>`).join("")}</div>
+  </section>`; }
 function smallTestCardHtml(){const info=countdownInfo(),cfg=info.cfg;
   const todayCount=!cfg.configured?Math.min(30,info.remaining)
     :info.daysLeft>0?info.perDay:info.remaining;
