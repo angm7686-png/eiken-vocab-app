@@ -902,6 +902,7 @@ details.usage summary{font-size:18px;padding:4px 0}
 <nav class="bottom" id="bottomnav"></nav>
 <script>
 const APP_VERSION="v1.8.0";
+const API_BASE="https://stirring-hamster-8a4369.netlify.app/.netlify/functions";
 /* 白基調/黒基調 切替 */
 function applyTheme(t){
  document.documentElement.dataset.theme=t;
@@ -1799,7 +1800,7 @@ function drawStory(canvas){
  ctx.textAlign="center";ctx.fillStyle=d.ink;storyFont(ctx,36);
  ctx.fillText("LEXAで英単語 ・ 英検2級＋学校DataBase 1700",W/2,1862);
  ctx.fillStyle=d.sub;storyFont(ctx,28,700);
- ctx.fillText("stirring-hamster-8a4369.netlify.app",W/2,1898);
+ ctx.fillText("angm7686-png.github.io/eiken-vocab-app",W/2,1898);
  ctx.textAlign="left";ctx.textBaseline="alphabetic";
 }
 function storyBlob(){return new Promise(res=>{const c=document.getElementById("storyCanvas");
@@ -1846,7 +1847,7 @@ function resetV16(){pairState={status:"idle",data:null,error:"",busy:false,confi
   clearTimeout(pairTimer);clearTimeout(dailyTimer);}
 function v16Name(){return battleName();}
 async function v16Fetch(fn,method,body,query){
-  const r=await fetch("/.netlify/functions/"+fn+(query||""),{method,
+  const r=await fetch(API_BASE+"/"+fn+(query||""),{method,
     headers:body?{"content-type":"application/json"}:undefined,
     body:body?JSON.stringify(body):undefined});
   const d=await r.json().catch(()=>({}));
@@ -2180,7 +2181,7 @@ function myScore(){ const p=profile(); let learned=0,settled=0,correct=0,answere
 function setRankScope(scope){rankState.scope=scope;loadRanking();}
 async function loadRanking(){ rankState.status="loading"; rankState.error="";
   if(view==="ranking")render();
-  try{ const r=await fetch("/.netlify/functions/ranking?id="+encodeURIComponent(rankingId())+"&scope="+rankState.scope);
+  try{ const r=await fetch(API_BASE+"/ranking?id="+encodeURIComponent(rankingId())+"&scope="+rankState.scope);
     if(!r.ok)throw new Error("http "+r.status);
     const d=await r.json();
     rankState={...rankState,status:"ok",entries:d.entries||[],total:d.total||0,myRank:d.myRank};
@@ -2195,7 +2196,7 @@ async function submitRanking(){ const input=$("#rankName");
   profile().rankingName=name; save();
   rankState.submitting=true; render();
   try{ const s=myScore();
-    const r=await fetch("/.netlify/functions/ranking",{method:"POST",
+    const r=await fetch(API_BASE+"/ranking",{method:"POST",
       headers:{"content-type":"application/json"},
       body:JSON.stringify({id:rankingId(),name,learned:s.learned,settled:s.settled,
         correct:s.correct,answered:s.answered,week:weekStats()})});
@@ -2308,7 +2309,7 @@ async function startBattleJoin(){const name=(($("#battleName")||{}).value||"").t
   if(!/^[A-Z0-9]{6}$/.test(code)){alert("対戦コードは6文字だよ");return;}
   profile().rankingName=name;save();
   battleState.error="";render();
-  try{const r=await fetch("/.netlify/functions/battle?code="+encodeURIComponent(code));
+  try{const r=await fetch(API_BASE+"/battle?code="+encodeURIComponent(code));
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.error||("http "+r.status));
     if(d.guest)throw new Error("この対戦はもう挑戦済みだよ");
@@ -2329,10 +2330,10 @@ function battleResultsView(){const b=session.battle,r=session.results,ok=r.filte
     (async()=>{try{
       const payload={name:b.name,answers:b.answers,score:ok};
       let res;
-      if(b.mode==="create")res=await fetch("/.netlify/functions/battle",{method:"POST",
+      if(b.mode==="create")res=await fetch(API_BASE+"/battle",{method:"POST",
         headers:{"content-type":"application/json"},
         body:JSON.stringify({...payload,wordIds:session.queue.map(w=>w.id)})});
-      else res=await fetch("/.netlify/functions/battle",{method:"PUT",
+      else res=await fetch(API_BASE+"/battle",{method:"PUT",
         headers:{"content-type":"application/json"},
         body:JSON.stringify({...payload,code:b.code})});
       const d=await res.json().catch(()=>({}));
@@ -2461,8 +2462,8 @@ async function syncUpload(isNew){
   if(!isNew&&!confirm("クラウド側の進捗を、この端末の進捗で上書きするよ。いい？"))return;
   syncBusy=true; syncMsg={text:"アップロード中…",ok:true}; render();
   try{ const d=isNew
-      ? await syncFetch("POST","/.netlify/functions/sync",{data:syncPayload()})
-      : await syncFetch("PUT","/.netlify/functions/sync",{code:syncMeta.code,data:syncPayload()});
+      ? await syncFetch("POST",API_BASE+"/sync",{data:syncPayload()})
+      : await syncFetch("PUT",API_BASE+"/sync",{code:syncMeta.code,data:syncPayload()});
     syncMeta={code:d.code||syncMeta.code,lastSyncAt:d.updatedAt||new Date().toISOString()};
     saveSyncMeta();
     syncMsg={text:isNew?`✅ コードを発行したよ。別の端末で ${syncMeta.code} を入れてね。`:"✅ アップロードできたよ。",ok:true};
@@ -2474,7 +2475,7 @@ async function syncDownload(fromInput){
     if(!code){alert("同期コードを入れてね");return;} }
   if(!confirm("この端末の進捗を、クラウド側の進捗で上書きするよ。いい？"))return;
   syncBusy=true; syncMsg={text:"ダウンロード中…",ok:true}; render();
-  try{ const d=await syncFetch("GET","/.netlify/functions/sync?code="+encodeURIComponent(code));
+  try{ const d=await syncFetch("GET",API_BASE+"/sync?code="+encodeURIComponent(code));
     const incoming=d.data&&d.data.store;
     if(!incoming||typeof incoming!=="object"||!incoming.profiles||typeof incoming.profiles!=="object")
       throw new Error("データの形式が合わない");

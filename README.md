@@ -189,3 +189,19 @@ Muse版の「ペンで書いたら自動でスペル判定」はサーバー側�
   開いたときだけフォームを表示。
 - 機能・進捗（localStorage形式）は不変。白/黒両テーマ対応。
 - アップロード時は `index.html`、`sw.js`、`README.md` を上げること
+
+## 配信先の変更（GitHub Pages＋Netlify Functions）
+
+- Netlifyの無料デプロイ枠を使い切って本番デプロイが停止したため、
+  フロント（index.html等）は GitHub Pages で配信する:
+  https://angm7686-png.github.io/eiken-vocab-app/
+- API（ranking / sync / battle / pair / daily）は既存の Netlify Functions を
+  そのまま使う。index.html の `API_BASE` が
+  `https://stirring-hamster-8a4369.netlify.app/.netlify/functions` を指すので、
+  GitHub Pages上でもNetlify上でも同じAPIに接続できる。
+- 全関数にCORS（`Access-Control-Allow-Origin: *`＋OPTIONS対応）済み。
+- 注意: Netlify側の関数コードを変更した場合は、Netlifyのデプロイが
+  再開するまで反映されない。フロントだけの変更はGitHubへpushすれば
+  GitHub Pagesに反映される。
+- アップロード時は `index.html`、`sw.js`、`README.md`、
+  `netlify/functions/ranking.mjs` を上げること（他関数は変更なし）。
